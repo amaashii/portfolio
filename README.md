@@ -25,12 +25,9 @@ Files added:
 
 Contact form configuration:
 
-- Open `assets/js/config.js` and fill one of the options:
+- The contact form submits directly to a Google Apps Script web app configured via `scriptUrl` in `assets/js/config.js` (reference script in `apps-script/Code.gs`).
 
-	- EmailJS: set `USER_ID`, `SERVICE_ID`, `TEMPLATE_ID` and create an EmailJS template that forwards form submissions to `amandashiromani40@gmail.com`.
-	- Formspree: set `FORMSPREE_ENDPOINT` to your Formspree form URL.
-
-After configuring, the contact form will send real emails and show success/error feedback.
+After deploying the Google Apps Script web app and setting `scriptUrl`, the contact form delivers messages directly to Gmail and shows inline validation, sending, and confirmation states.
 
 Notes:
 This is a lightweight static scaffold focused on a premium dark theme and glassmorphism design.

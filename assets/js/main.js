@@ -283,7 +283,7 @@ document.addEventListener('DOMContentLoaded',()=>{
 
   // 8. Contact form (Google Apps Script Web App)
   (function () {
-    var SCRIPT_URL = 'PASTE_WEB_APP_URL_HERE';
+    var config = window.SITE_CONFIG || {};
     var form = document.getElementById('contact-form');
     if (!form) return;
     var btn = document.getElementById('send-btn');
@@ -291,8 +291,15 @@ document.addEventListener('DOMContentLoaded',()=>{
     var thanks = document.getElementById('thanks');
     var again = document.getElementById('again');
 
+    function isValidForm() {
+      var nameVal = (form.elements.name && form.elements.name.value || '').trim();
+      var emailVal = (form.elements.email && form.elements.email.value || '').trim();
+      var msgVal = (form.elements.message && form.elements.message.value || '').trim();
+      return Boolean(nameVal && emailVal && msgVal && form.checkValidity());
+    }
+
     form.addEventListener('input', function () {
-      if (form.classList.contains('was-validated') && form.checkValidity()) {
+      if (form.classList.contains('was-validated') && isValidForm()) {
         form.classList.remove('was-validated');
         status.textContent = '';
         status.classList.remove('is-error');
@@ -303,7 +310,7 @@ document.addEventListener('DOMContentLoaded',()=>{
       e.preventDefault();
       status.textContent = '';
       status.classList.remove('is-error');
-      if (!form.checkValidity()) {
+      if (!isValidForm()) {
         form.classList.add('was-validated');
         status.textContent = 'Please fill in all fields with a valid email.';
         status.classList.add('is-error');
@@ -313,10 +320,10 @@ document.addEventListener('DOMContentLoaded',()=>{
       btn.disabled = true;
       btn.classList.add('is-sending');
       btn.textContent = 'Sending...';
-      fetch(SCRIPT_URL, { method: 'POST', body: new URLSearchParams(new FormData(form)) })
+      fetch(config.scriptUrl, { method: 'POST', body: new URLSearchParams(new FormData(form)) })
         .then(function (r) { return r.json(); })
-        .then(function (d) {
-          if (!d.success) throw new Error('failed');
+        .then(function (data) {
+          if (!data || data.success !== true) throw new Error('failed');
           form.hidden = true;
           thanks.hidden = false;
           form.reset();
