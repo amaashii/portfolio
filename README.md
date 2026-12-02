@@ -12,16 +12,15 @@ python -m http.server 8000
 ```
 
 2. Open http://localhost:8000 in your browser.
-3. Replace placeholders `YOUR_GITHUB_URL` and `YOUR_LINKEDIN_URL` in `index.html` with real links.
-4. Add `assets/Amanda_Shiromani_CV.pdf` if you want the CV download to work.
-5. Add your profile photo at `assets/img/profile.svg` or replace with a JPG/PNG at the same path (square image recommended). The file currently contains a neutral placeholder.
+3. Add or replace your profile photo at `images/amanda.jpg`.
 
-Files added:
+Files:
 - `index.html`
 - `assets/css/styles.css`
 - `assets/js/main.js`
--- `assets/Amanda_Shiromani_CV.pdf` (placeholder, not included)
--- `assets/img/profile.jpg` (profile photo placeholder)
+- `assets/js/config.js`
+- `apps-script/Code.gs`
+- `images/amanda.jpg`
 
 Contact form configuration:
 
