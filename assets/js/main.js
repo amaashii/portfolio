@@ -69,20 +69,6 @@ document.addEventListener('DOMContentLoaded',()=>{
     });
   });
 
-  // Typing animation (short)
-  const typedEl=document.getElementById('typed');
-  const phrases=["Building modern web and mobile experiences."];
-  let ti=0, ci=0;
-  function type(){
-    const p=phrases[ti];
-    typedEl.textContent=p.slice(0,ci++);
-    if(ci>p.length){ci=0;ti=(ti+1)%phrases.length;setTimeout(type,1600);} else setTimeout(type,36);
-  }
-  if(typedEl){
-    if(prefersReducedMotion) typedEl.textContent=phrases[0];
-    else type();
-  }
-
   // Reveal & stagger animations
   if(prefersReducedMotion){
     document.querySelectorAll('.reveal').forEach(n=>n.classList.add('visible'));
