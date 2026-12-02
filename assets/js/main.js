@@ -1,37 +1,79 @@
 // Main interactions for portfolio
 document.addEventListener('DOMContentLoaded',()=>{
-  // Elements
   const navWrap=document.querySelector('.nav-wrap');
   const hamburger=document.getElementById('hamburger');
   const navLinks=document.getElementById('nav-links');
   const navAnchors=document.querySelectorAll('.nav-links a');
-  const sections=document.querySelectorAll('main section[id]');
+  const navSections=document.querySelectorAll('main section[data-section]');
+  const progressBar=document.getElementById('scroll-progress');
+  const topBtn=document.getElementById('back-to-top');
 
   const prefersReducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const isPhoneOrCoarse=window.matchMedia('(max-width: 767px), (pointer: coarse)').matches;
 
-  // Mobile navigation drawer helpers
+  // 1. Single-run Typewriter for Home intro (never loops, deletes, or duplicates)
+  const INTRO_SENTENCE='Building modern web and mobile experiences with clean code and creative thinking.';
+  let typewriterStarted=false;
+  let typewriterTimer=null;
+
+  function startIntroTypewriter(){
+    if(typewriterStarted) return;
+    const typedEl=document.getElementById('typed-intro');
+    const cursorEl=document.getElementById('type-cursor');
+    if(!typedEl) return;
+
+    typewriterStarted=true;
+    if(typewriterTimer){
+      clearTimeout(typewriterTimer);
+      typewriterTimer=null;
+    }
+
+    if(prefersReducedMotion){
+      typedEl.textContent=INTRO_SENTENCE;
+      if(cursorEl) cursorEl.classList.add('done');
+      return;
+    }
+
+    typedEl.textContent='';
+    let index=0;
+
+    function step(){
+      index+=1;
+      typedEl.textContent=INTRO_SENTENCE.slice(0, index);
+      if(index < INTRO_SENTENCE.length){
+        typewriterTimer=setTimeout(step, 40);
+      } else {
+        typewriterTimer=null;
+        if(cursorEl){
+          setTimeout(()=>cursorEl.classList.add('done'), 350);
+        }
+      }
+    }
+
+    // Start gently after the hero name fade-in
+    typewriterTimer=setTimeout(step, 450);
+  }
+  startIntroTypewriter();
+
+  // 2. Mobile Navigation Drawer
   function setMenuOpen(open){
     if(!hamburger || !navLinks) return;
     navLinks.classList.toggle('show', open);
     hamburger.setAttribute('aria-expanded', String(open));
-    hamburger.textContent = open ? '✕' : '☰';
+    hamburger.textContent=open ? '✕' : '☰';
   }
 
   if(hamburger && navLinks){
     hamburger.addEventListener('click',()=>{
-      const isOpen=navLinks.classList.contains('show');
-      setMenuOpen(!isOpen);
+      setMenuOpen(!navLinks.classList.contains('show'));
     });
 
-    // Close when tapping/clicking outside header/menu
     document.addEventListener('click',(e)=>{
       if(navLinks.classList.contains('show') && navWrap && !navWrap.contains(e.target)){
         setMenuOpen(false);
       }
     });
 
-    // Close on Escape key
     document.addEventListener('keydown',(e)=>{
       if(e.key==='Escape' && navLinks.classList.contains('show')){
         setMenuOpen(false);
@@ -39,103 +81,131 @@ document.addEventListener('DOMContentLoaded',()=>{
       }
     });
 
-    // Reset menu state when crossing desktop nav breakpoint
     const desktopNavMq=window.matchMedia('(min-width: 900px)');
     const handleNavMq=(e)=>{ if(e.matches) setMenuOpen(false); };
     if(desktopNavMq.addEventListener) desktopNavMq.addEventListener('change', handleNavMq);
     else desktopNavMq.addListener(handleNavMq);
   }
 
-  // Sticky nav scrolled state
-  function updateHeaderScroll(){
-    if(!navWrap) return;
-    navWrap.classList.toggle('scrolled', window.scrollY > 12);
-  }
-  updateHeaderScroll();
-  window.addEventListener('scroll', updateHeaderScroll, {passive:true});
-
-  // Smooth scroll for internal links
+  // Smooth scroll for internal links + close mobile menu
   document.querySelectorAll('a[href^="#"]').forEach(a=>{
     a.addEventListener('click',e=>{
       const href=a.getAttribute('href');
       if(href && href.length>1 && href.startsWith('#')){
-        const el=document.querySelector(href);
-        if(el){
+        const target=document.querySelector(href);
+        if(target){
           e.preventDefault();
-          el.scrollIntoView({behavior: prefersReducedMotion ? 'auto' : 'smooth', block:'start'});
+          target.scrollIntoView({behavior: prefersReducedMotion ? 'auto' : 'smooth', block:'start'});
+          if(history.replaceState){
+            history.replaceState(null, '', href);
+          }
           setMenuOpen(false);
         }
       }
     });
   });
 
-  // Reveal & stagger animations
-  if(prefersReducedMotion){
-    document.querySelectorAll('.reveal').forEach(n=>n.classList.add('visible'));
-    document.querySelectorAll('.projects-grid .project-card').forEach(c=>c.classList.add('visible'));
-  } else {
-    const revealObserver=new IntersectionObserver((entries)=>{
-      entries.forEach(entry=>{
-        if(entry.isIntersecting){
-          entry.target.classList.add('visible');
-        }
-      });
-    },{threshold:0.08});
-    document.querySelectorAll('.reveal').forEach(n=>revealObserver.observe(n));
-
-    const projObserver=new IntersectionObserver((entries)=>{
-      entries.forEach(entry=>{
-        if(entry.isIntersecting){
-          const cards=entry.target.querySelectorAll('.project-card');
-          cards.forEach((c,i)=>{setTimeout(()=>c.classList.add('visible'), i*120);});
-          projObserver.unobserve(entry.target);
-        }
-      });
-    },{threshold:0.08});
-    document.querySelectorAll('.projects').forEach(p=>projObserver.observe(p));
+  // 3. Scroll progress bar, sticky header blur, and back-to-top visibility
+  let scrollTicking=false;
+  function updateOnScroll(){
+    const y=window.scrollY || window.pageYOffset || 0;
+    if(navWrap) navWrap.classList.toggle('scrolled', y > 12);
+    if(topBtn) topBtn.classList.toggle('show', y > 400);
+    if(progressBar){
+      const docHeight=document.documentElement.scrollHeight - window.innerHeight;
+      const pct=docHeight > 0 ? Math.min(100, Math.max(0, (y / docHeight) * 100)) : 0;
+      progressBar.style.width=pct.toFixed(2) + '%';
+    }
+    scrollTicking=false;
   }
 
-  // Active nav highlighting for sections (works on short and tall mobile/desktop sections)
-  function setActiveNav(id){
+  updateOnScroll();
+  window.addEventListener('scroll',()=>{
+    if(!scrollTicking){
+      scrollTicking=true;
+      requestAnimationFrame(updateOnScroll);
+    }
+  },{passive:true});
+
+  if(topBtn){
+    topBtn.addEventListener('click',()=>{
+      window.scrollTo({top:0, behavior: prefersReducedMotion ? 'auto' : 'smooth'});
+    });
+  }
+
+  // 4. Active Nav Highlighting + non-jumping URL hash update
+  let currentActiveId='';
+  function setActiveNav(id, updateHash){
+    if(!id || id===currentActiveId) return;
     const link=document.querySelector('.nav-links a[href="#'+id+'"]');
     if(!link) return;
+    currentActiveId=id;
     navAnchors.forEach(a=>{
       a.classList.remove('active');
       a.removeAttribute('aria-current');
     });
     link.classList.add('active');
     link.setAttribute('aria-current','location');
+
+    if(updateHash && history.replaceState){
+      const nextHash='#'+id;
+      if(window.location.hash !== nextHash){
+        history.replaceState(null, '', nextHash);
+      }
+    }
   }
 
-  setActiveNav('home');
+  setActiveNav('home', false);
+
+  let userHasScrolled=false;
+  window.addEventListener('scroll',()=>{ userHasScrolled=true; },{once:true, passive:true});
 
   const sectionObserver=new IntersectionObserver((entries)=>{
     entries.forEach(entry=>{
       if(entry.isIntersecting){
-        setActiveNav(entry.target.id);
+        setActiveNav(entry.target.id, userHasScrolled);
       }
     });
-  },{rootMargin:'-25% 0px -55% 0px', threshold:0});
-  sections.forEach(s=>sectionObserver.observe(s));
+  },{rootMargin:'-28% 0px -55% 0px', threshold:0});
+  navSections.forEach(s=>sectionObserver.observe(s));
 
-  // Back to top
-  const topBtn=document.getElementById('back-to-top');
-  if(topBtn) topBtn.addEventListener('click',()=>window.scrollTo({top:0,behavior: prefersReducedMotion ? 'auto' : 'smooth'}));
-
-  // Floating badges subtle motion (gentler on phones, disabled when reduced motion is preferred)
-  if(!prefersReducedMotion){
-    const badgeAmplitude=isPhoneOrCoarse ? -4 : -8;
-    const badgeBaseDuration=isPhoneOrCoarse ? 6000 : 4200;
-    document.querySelectorAll('.floating-badges .float').forEach((el,i)=>{
-      el.style.transitionDelay=(i*80)+'ms';
-      el.animate(
-        [{transform:'translateY(0)'},{transform:`translateY(${badgeAmplitude}px)`},{transform:'translateY(0)'}],
-        {duration:badgeBaseDuration + i*450, iterations:Infinity, easing:'ease-in-out'}
-      );
+  // 5. Scroll Reveal & Staggered Cards / Chips / Social Buttons (run once)
+  function staggerItems(container){
+    if(!container) return;
+    const cards=container.querySelectorAll('.stagger-card');
+    cards.forEach((el, i)=>{
+      setTimeout(()=>el.classList.add('visible'), i * 80);
+    });
+    const chips=container.querySelectorAll('.chip-pop');
+    chips.forEach((el, i)=>{
+      setTimeout(()=>el.classList.add('visible'), 100 + i * 45);
+    });
+    const socials=container.querySelectorAll('.social-btn');
+    socials.forEach((el, i)=>{
+      setTimeout(()=>el.classList.add('visible'), 120 + i * 80);
     });
   }
 
-  // Contact handler with EmailJS or Formspree
+  if(prefersReducedMotion){
+    document.querySelectorAll('.reveal, .stagger-card, .chip-pop, .social-btn').forEach(el=>el.classList.add('visible'));
+  } else {
+    // Animate hero chips and social buttons cleanly on load
+    const heroSection=document.getElementById('home');
+    setTimeout(()=>staggerItems(heroSection), 220);
+
+    const revealObserver=new IntersectionObserver((entries)=>{
+      entries.forEach(entry=>{
+        if(entry.isIntersecting){
+          entry.target.classList.add('visible');
+          staggerItems(entry.target);
+          revealObserver.unobserve(entry.target);
+        }
+      });
+    },{threshold:0.08});
+    document.querySelectorAll('.reveal').forEach(sec=>revealObserver.observe(sec));
+  }
+
+  // 6. Contact form handler (EmailJS or Formspree)
   window.handleContact = async function(e){
     e.preventDefault();
     const form = e.target;
@@ -157,7 +227,6 @@ document.addEventListener('DOMContentLoaded',()=>{
     setLoading(true);
     const cfg = window.SITE_CONFIG || {};
     try{
-      // EmailJS path
       if(cfg.EMAILJS && cfg.EMAILJS.USER_ID && cfg.EMAILJS.SERVICE_ID && cfg.EMAILJS.TEMPLATE_ID && window.emailjs){
         if(!window.emailjs.__initialized) { emailjs.init(cfg.EMAILJS.USER_ID); window.emailjs.__initialized = true; }
         const templateParams = {from_name:name, from_email:email, subject, message, reply_to: email};
@@ -168,7 +237,6 @@ document.addEventListener('DOMContentLoaded',()=>{
         return false;
       }
 
-      // Formspree path
       if(cfg.FORMSPREE_ENDPOINT){
         const resp = await fetch(cfg.FORMSPREE_ENDPOINT, {method:'POST', body:formData, headers:{'Accept':'application/json'}});
         const json = await resp.json();
@@ -176,7 +244,6 @@ document.addEventListener('DOMContentLoaded',()=>{
         throw new Error((json && json.error) ? json.error : 'Formspree error');
       }
 
-      // No integration configured
       alert('Contact form is not configured. Please add EmailJS or Formspree credentials in assets/js/config.js');
       setLoading(false);
       return false;
@@ -189,30 +256,32 @@ document.addEventListener('DOMContentLoaded',()=>{
     }
   };
 
-  // Particle background (lightweight; reduced density/speed on phones, static on reduced motion)
+  // 7. Lightweight particle background (static subtle frame on phones & reduced motion for smooth scrolling)
   const canvas=document.getElementById('bg-canvas');
   if(canvas){
     const ctx=canvas.getContext('2d');
-    let w,h,particles=[];
-    function onResize(){
+    let w, h, particles=[];
+    let rafId=null;
+
+    function buildParticles(){
       w=canvas.width=window.innerWidth;
       h=canvas.height=window.innerHeight;
       particles=[];
-      const mobileNow=window.innerWidth < 768 || isPhoneOrCoarse;
-      const count=mobileNow
-        ? Math.min(16, Math.max(10, Math.floor(w*h/70000)))
-        : Math.max(28, Math.floor(w*h/90000));
-      const speedScale=mobileNow ? 0.2 : 0.35;
+      const compact=window.innerWidth < 768 || isPhoneOrCoarse;
+      const count=compact
+        ? Math.min(14, Math.max(8, Math.floor(w*h/85000)))
+        : Math.max(24, Math.floor(w*h/95000));
       for(let i=0;i<count;i++){
         particles.push({
           x:Math.random()*w,
           y:Math.random()*h,
-          r:Math.random()*1.6+0.6,
-          vx:(Math.random()-0.5)*speedScale,
-          vy:(Math.random()-0.5)*speedScale
+          r:Math.random()*1.5+0.6,
+          vx:(Math.random()-0.5)*0.3,
+          vy:(Math.random()-0.5)*0.3
         });
       }
     }
+
     function drawFrame(){
       ctx.clearRect(0,0,w,h);
       for(const p of particles){
@@ -222,21 +291,26 @@ document.addEventListener('DOMContentLoaded',()=>{
         ctx.fill();
       }
     }
+
     function loop(){
       for(const p of particles){
-        p.x+=p.vx;p.y+=p.vy;
+        p.x+=p.vx; p.y+=p.vy;
         if(p.x<0)p.x=w; if(p.x>w)p.x=0;
         if(p.y<0)p.y=h; if(p.y>h)p.y=0;
       }
       drawFrame();
-      requestAnimationFrame(loop);
+      rafId=requestAnimationFrame(loop);
     }
-    onResize();
-    window.addEventListener('resize',()=>{
-      onResize();
-      if(prefersReducedMotion) drawFrame();
-    });
-    if(prefersReducedMotion) drawFrame();
-    else loop();
+
+    function initCanvas(){
+      if(rafId){ cancelAnimationFrame(rafId); rafId=null; }
+      buildParticles();
+      const shouldStatic=prefersReducedMotion || window.innerWidth < 768 || isPhoneOrCoarse;
+      if(shouldStatic) drawFrame();
+      else loop();
+    }
+
+    initCanvas();
+    window.addEventListener('resize', initCanvas);
   }
 });

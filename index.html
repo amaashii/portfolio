@@ -3,12 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>Amanda Shiromani — Full-Stack Developer</title>
-    <meta name="description" content="Amanda Shiromani — Information Technology undergraduate and aspiring Full-Stack Developer." />
+    <title>Amanda Shiromani — Full-Stack Developer &amp; IT Undergraduate</title>
+    <meta name="description" content="Portfolio of Amanda Shiromani — Information Technology undergraduate at SLIIT and aspiring Full-Stack Developer building modern web and mobile experiences." />
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2300e5ff'/%3E%3Cstop offset='100%25' stop-color='%237c3aed'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='%2305060a'/%3E%3Crect x='3' y='3' width='58' height='58' rx='13' fill='none' stroke='url(%23g)' stroke-width='3'/%3E%3Ctext x='32' y='41' text-anchor='middle' font-family='Inter,Arial,sans-serif' font-weight='800' font-size='26' fill='url(%23g)'%3EAS%3C/text%3E%3C/svg%3E" />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="assets/css/styles.css">
   </head>
   <body>
+    <div id="scroll-progress" aria-hidden="true"></div>
     <canvas id="bg-canvas" aria-hidden="true"></canvas>
 
     <header class="nav-wrap">
@@ -31,61 +33,77 @@
     <main>
       <section id="home" class="hero container" data-section>
         <div class="hero-photo-wrap">
-          <div class="hero-avatar">
-            <img src="images/amanda.jpg" alt="Amanda Shiromani" loading="eager" onerror="this.onerror=null;this.src='assets/img/profile.svg';">
+          <div class="hero-avatar-stage">
+            <span class="avatar-orbit-ring" aria-hidden="true"></span>
+            <div class="hero-avatar">
+              <img
+                src="images/amanda.jpg"
+                alt="Amanda Shiromani"
+                loading="eager"
+                onerror="this.style.display='none';this.nextElementSibling.classList.add('visible');"
+              >
+              <div class="avatar-fallback" aria-label="Amanda Shiromani">AS</div>
+            </div>
           </div>
         </div>
 
         <div class="hero-left">
           <h1 class="name gradient-text">AMANDA SHIROMANI</h1>
           <p class="title">Information Technology Undergraduate</p>
-          <p class="subtitle">Full-Stack Developer</p>
-          <p class="lead">Building modern web and mobile experiences with clean code and creative thinking.</p>
+          <p class="subtitle role-animate">Full-Stack Developer</p>
+          <p class="lead lead-typewriter" aria-label="Building modern web and mobile experiences with clean code and creative thinking.">
+            <span class="lead-ghost" aria-hidden="true">Building modern web and mobile experiences with clean code and creative thinking.</span>
+            <span class="lead-live" aria-hidden="true"><span id="typed-intro"></span><span class="type-cursor" id="type-cursor"></span></span>
+          </p>
 
           <div class="hero-ctas">
             <a class="btn primary" href="#projects">View My Projects</a>
-            <a class="btn ghost" href="#contact">Contact Me</a>
-            <a class="btn secondary" href="assets/Amanda_Shiromani_CV.pdf" download>Download CV</a>
+            <a class="btn outline" href="#contact">Contact Me</a>
+            <a class="btn outline" href="files/Amanda_Shiromani_CV.pdf" download>
+              <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="7 10 12 15 17 10"/>
+                <line x1="12" y1="15" x2="12" y2="3"/>
+              </svg>
+              <span>Download CV</span>
+            </a>
           </div>
 
           <div class="hero-highlights">
-            <span class="badge">React</span>
-            <span class="badge">Node.js</span>
-            <span class="badge">MongoDB</span>
-            <span class="badge">Java</span>
-            <span class="badge">Kotlin</span>
-            <span class="badge">Python</span>
-          </div>
-        </div>
-
-        <div class="hero-right">
-          <div class="device-card glass">
-            <!-- Abstract developer illustration -->
-            <svg class="dev-illustration" viewBox="0 0 600 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Developer workspace illustration">
-              <defs>
-                <linearGradient id="g1" x1="0" x2="1">
-                  <stop offset="0" stop-color="#6ee7ff" stop-opacity="0.9"/>
-                  <stop offset="1" stop-color="#7c3aed" stop-opacity="0.9"/>
-                </linearGradient>
-              </defs>
-              <rect x="20" y="30" width="560" height="340" rx="18" fill="url(#g1)" opacity="0.06"/>
-              <rect x="40" y="60" width="520" height="220" rx="8" fill="#071129"/>
-              <rect x="60" y="90" width="460" height="26" rx="4" fill="#0b1220"/>
-              <rect x="60" y="130" width="460" height="120" rx="4" fill="#071029"/>
-              <g fill="#9ad6ff" opacity="0.95">
-                <rect x="80" y="140" width="120" height="14" rx="3"/>
-                <rect x="80" y="164" width="360" height="12" rx="3"/>
-                <rect x="80" y="184" width="300" height="12" rx="3"/>
-              </g>
-            </svg>
+            <span class="badge chip-pop">React</span>
+            <span class="badge chip-pop">Node.js</span>
+            <span class="badge chip-pop">MongoDB</span>
+            <span class="badge chip-pop">Java</span>
+            <span class="badge chip-pop">Kotlin</span>
+            <span class="badge chip-pop">Python</span>
           </div>
 
-          <div class="floating-badges">
-            <span class="float badge small">React</span>
-            <span class="float badge small">Node</span>
-            <span class="float badge small">MongoDB</span>
-            <span class="float badge small">Java</span>
-            <span class="float badge small">Kotlin</span>
+          <div class="social-row hero-socials" aria-label="Social links">
+            <a class="social-btn social-github" href="https://github.com/amaashii" target="_blank" rel="noopener" aria-label="GitHub">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2z"/>
+              </svg>
+              <span class="social-label">GitHub</span>
+            </a>
+            <a class="social-btn social-linkedin" href="https://www.linkedin.com/in/amanda-shiromani" target="_blank" rel="noopener" aria-label="LinkedIn">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/>
+              </svg>
+              <span class="social-label">LinkedIn</span>
+            </a>
+            <a class="social-btn social-whatsapp" href="https://wa.me/94769425696" target="_blank" rel="noopener" aria-label="WhatsApp">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M12.031 2C6.504 2 2.008 6.494 2.008 12.02c0 1.766.462 3.49 1.34 5.008L2 22l5.107-1.339a9.98 9.98 0 0 0 4.922 1.298h.004c5.525 0 10.021-4.496 10.023-10.023.001-2.677-1.04-5.194-2.932-7.088A9.957 9.957 0 0 0 12.031 2zm5.822 14.23c-.246.693-1.43 1.326-1.99 1.408-.509.076-1.17.108-1.89-.12-.436-.139-.996-.324-1.713-.633-3.014-1.302-4.982-4.337-5.132-4.537-.15-.2-1.224-1.629-1.224-3.107 0-1.479.774-2.205 1.049-2.505.275-.3.6-.375.8-.375.2 0 .4.002.575.011.184.009.431-.07.674.515.25.601.85 2.079.925 2.23.075.15.125.325.025.525-.1.2-.15.325-.3.5-.15.175-.315.39-.45.524-.15.15-.306.312-.131.612.175.3.778 1.284 1.67 2.08 1.148 1.023 2.115 1.34 2.415 1.49.3.15.475.125.65-.075.175-.2.75-.875.95-1.175.2-.3.4-.25.675-.15.275.1 1.75.825 2.05.975.3.15.5.225.575.35.075.125.075.725-.171 1.418z"/>
+              </svg>
+              <span class="social-label">WhatsApp</span>
+            </a>
+            <a class="social-btn social-email" href="mailto:amandashiromani40@gmail.com" aria-label="Email">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="2" y="4" width="20" height="16" rx="2"/>
+                <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+              </svg>
+              <span class="social-label">Email</span>
+            </a>
           </div>
         </div>
 
@@ -98,25 +116,24 @@
         <h2>About Me</h2>
         <div class="about-grid premium">
           <div class="about-text">
-            <p class="about-short">I'm an Information Technology undergraduate at SLIIT with a passion for building modern web and mobile applications.</p>
-            <p class="about-short">I enjoy turning ideas into practical, user-focused digital solutions using technologies such as the MERN stack, Java, Kotlin, and JavaScript.</p>
-            <p class="about-short">My industry exposure at Bank of Ceylon has strengthened my understanding of business processes, system analysis, and professional collaboration.</p>
+            <p class="about-short justify-text">I'm an Information Technology undergraduate at SLIIT with a passion for building modern web and mobile applications.</p>
+            <p class="about-short justify-text">I enjoy turning ideas into practical, user-focused digital solutions using technologies such as the MERN stack, Java, Kotlin, and JavaScript.</p>
+            <p class="about-short justify-text">My industry exposure at Bank of Ceylon has strengthened my understanding of business processes, system analysis, and professional collaboration.</p>
 
             <div class="highlights">
-              <div class="hl-item card glass">
+              <div class="hl-item card glass stagger-card">
                 <strong>Full-Stack Development</strong>
               </div>
-              <div class="hl-item card glass">
+              <div class="hl-item card glass stagger-card">
                 <strong>Mobile Development</strong>
               </div>
-              <div class="hl-item card glass">
+              <div class="hl-item card glass stagger-card">
                 <strong>Continuous Learning</strong>
               </div>
             </div>
           </div>
 
           <div class="about-photo">
-            <!-- Place `assets/img/profile.jpg` here. Replace with actual photo. -->
             <div class="photo-frame gradient-border glass">
               <img src="assets/img/profile.svg" alt="Amanda Shiromani" id="profile-photo">
             </div>
@@ -124,19 +141,44 @@
         </div>
       </section>
 
-      <section id="education" class="education container reveal">
-        <h2>Education</h2>
-        <div class="timeline">
+      <section id="experience" class="experience container reveal" data-section>
+        <h2>Professional Experience</h2>
+        <div class="timeline timeline-grow">
           <div class="timeline-item">
+            <div class="dot"></div>
+            <div class="experience-card glass stagger-card">
+              <div class="exp-header">
+                <div>
+                  <h3>Business Analyst Intern</h3>
+                  <p class="muted">Bank of Ceylon — Head Office (Document Management Systems)</p>
+                </div>
+                <div class="exp-dates">Jan 2026 – Jul 2026</div>
+              </div>
+              <ul>
+                <li class="justify-text">Supported the Document Management Systems Department in a professional banking environment.</li>
+                <li class="justify-text">Assisted in analysing departmental documentation and system workflows.</li>
+                <li class="justify-text">Gained practical exposure to business analysis and process improvement activities.</li>
+                <li class="justify-text">Developed professional communication, documentation, and analytical skills.</li>
+                <li class="justify-text">Collaborated with teams to understand business and system requirements.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="education" class="education container reveal" data-section>
+        <h2>Education</h2>
+        <div class="timeline timeline-grow">
+          <div class="timeline-item stagger-card">
             <div class="dot"></div>
             <div class="content">
               <h3>BSc (Hons) in Information Technology</h3>
               <p class="muted">Sri Lanka Institute of Information Technology (SLIIT) — Feb 2023 – Present</p>
-              <p>Specialized in Information Technology.</p>
+              <p class="justify-text">Specialized in Information Technology.</p>
             </div>
           </div>
 
-          <div class="timeline-item">
+          <div class="timeline-item stagger-card">
             <div class="dot"></div>
             <div class="content">
               <h3>G.C.E. Advanced Level — Technology Stream</h3>
@@ -146,85 +188,86 @@
         </div>
       </section>
 
-      <section id="experience" class="experience container reveal">
-        <h2>Professional Experience</h2>
-        <div class="experience-card glass">
-          <div class="exp-header">
-            <div>
-              <h3>Business Analyst Intern</h3>
-              <p class="muted">Bank of Ceylon — Head Office (Document Management Systems)</p>
-            </div>
-            <div class="exp-dates">Jan 2026 – Jul 2026</div>
-          </div>
-          <ul>
-            <li>Supported the Document Management Systems Department in a professional banking environment.</li>
-            <li>Assisted in analysing departmental documentation and system workflows.</li>
-            <li>Gained practical exposure to business analysis and process improvement activities.</li>
-            <li>Developed professional communication, documentation, and analytical skills.</li>
-            <li>Collaborated with teams to understand business and system requirements.</li>
-          </ul>
-        </div>
-      </section>
-
-      <section id="projects" class="projects container reveal">
+      <section id="projects" class="projects container reveal" data-section>
         <h2>Projects</h2>
         <div class="projects-grid">
           <!-- Project 01 -->
-          <article class="project-card glass">
+          <article class="project-card glass stagger-card">
             <div class="project-media"></div>
             <div class="project-body">
               <h3>01 — Online Clothing Management System</h3>
               <p class="muted">Full-Stack Web Application</p>
-              <p>Full-stack e-commerce platform featuring authentication, profile management, product categorisation, availability checking, cart management, checkout, and order tracking.</p>
+              <p class="justify-text">Full-stack e-commerce platform featuring authentication, profile management, product categorisation, availability checking, cart management, checkout, and order tracking.</p>
               <div class="tech">MongoDB • Express.js • React.js • Node.js</div>
               <div class="project-actions">
-                <a class="btn small" href="#" aria-label="GitHub">GitHub</a>
-                <a class="btn small ghost" href="#" aria-label="Live demo">Live Demo</a>
+                <a class="btn small" href="https://github.com/amaashii" target="_blank" rel="noopener" aria-label="GitHub repository for Online Clothing Management System">GitHub</a>
+                <a class="btn small ghost" href="#projects" aria-label="Live demo for Online Clothing Management System">Live Demo</a>
               </div>
             </div>
           </article>
 
           <!-- Project 02 -->
-          <article class="project-card glass">
+          <article class="project-card glass stagger-card">
             <div class="project-media"></div>
             <div class="project-body">
               <h3>02 — Finance Tracker</h3>
               <p class="muted">Android Application</p>
-              <p>Personal finance management application for tracking income, expenses, categories, and budgets with a clean and responsive Android interface.</p>
+              <p class="justify-text">Personal finance management application for tracking income, expenses, categories, and budgets with a clean and responsive Android interface.</p>
               <div class="tech">Kotlin • Room • MVVM</div>
               <div class="project-actions">
-                <a class="btn small" href="#">GitHub</a>
-                <a class="btn small ghost" href="#">APK / Demo</a>
+                <a class="btn small" href="https://github.com/amaashii" target="_blank" rel="noopener" aria-label="GitHub repository for Finance Tracker">GitHub</a>
+                <a class="btn small ghost" href="#projects" aria-label="APK or demo for Finance Tracker">APK / Demo</a>
               </div>
             </div>
           </article>
-
-          <!-- Additional project cards omitted for brevity, but follow same structure -->
         </div>
 
         <div class="view-all">
-          <a class="btn outline" href="#">View All Projects</a>
+          <a class="btn outline" href="https://github.com/amaashii" target="_blank" rel="noopener">View All Projects</a>
         </div>
       </section>
 
-      <section id="skills" class="skills container reveal">
+      <section id="skills" class="skills container reveal" data-section>
         <h2>Technical Skills</h2>
         <div class="skills-grid">
-          <div class="skill-group card glass">
+          <div class="skill-group card glass stagger-card">
             <h4>Programming</h4>
-            <div class="pills">C • C++ • Java • Kotlin • Python • JavaScript • HTML • CSS</div>
+            <div class="pills">
+              <span class="chip-pop">C</span>
+              <span class="chip-pop">C++</span>
+              <span class="chip-pop">Java</span>
+              <span class="chip-pop">Kotlin</span>
+              <span class="chip-pop">Python</span>
+              <span class="chip-pop">JavaScript</span>
+              <span class="chip-pop">HTML</span>
+              <span class="chip-pop">CSS</span>
+            </div>
           </div>
-          <div class="skill-group card glass">
+          <div class="skill-group card glass stagger-card">
             <h4>Frontend</h4>
-            <div class="pills">HTML • CSS • React.js • Bootstrap</div>
+            <div class="pills">
+              <span class="chip-pop">HTML</span>
+              <span class="chip-pop">CSS</span>
+              <span class="chip-pop">React.js</span>
+              <span class="chip-pop">Bootstrap</span>
+            </div>
           </div>
-          <div class="skill-group card glass">
+          <div class="skill-group card glass stagger-card">
             <h4>Backend</h4>
-            <div class="pills">Node.js • Express.js • PHP • JSP</div>
+            <div class="pills">
+              <span class="chip-pop">Node.js</span>
+              <span class="chip-pop">Express.js</span>
+              <span class="chip-pop">PHP</span>
+              <span class="chip-pop">JSP</span>
+            </div>
           </div>
-          <div class="skill-group card glass">
+          <div class="skill-group card glass stagger-card">
             <h4>Databases</h4>
-            <div class="pills">MongoDB • MySQL • Room</div>
+            <div class="pills">
+              <span class="chip-pop">MongoDB</span>
+              <span class="chip-pop">MySQL</span>
+              <span class="chip-pop">Room</span>
+            </div>
           </div>
         </div>
       </section>
@@ -232,49 +275,84 @@
       <section id="soft-skills" class="soft container reveal">
         <h2>Soft Skills</h2>
         <div class="soft-grid">
-          <div class="soft-card glass">Problem Solving</div>
-          <div class="soft-card glass">Critical Thinking</div>
-          <div class="soft-card glass">Teamwork</div>
-          <div class="soft-card glass">Leadership</div>
-          <div class="soft-card glass">Communication</div>
-          <div class="soft-card glass">Time Management</div>
+          <div class="soft-card glass stagger-card">Problem Solving</div>
+          <div class="soft-card glass stagger-card">Critical Thinking</div>
+          <div class="soft-card glass stagger-card">Teamwork</div>
+          <div class="soft-card glass stagger-card">Leadership</div>
+          <div class="soft-card glass stagger-card">Communication</div>
+          <div class="soft-card glass stagger-card">Time Management</div>
         </div>
       </section>
 
-      <section id="certifications" class="certs container reveal">
+      <section id="certifications" class="certs container reveal" data-section>
         <h2>Certifications</h2>
         <div class="cert-grid">
-          <div class="cert card glass">Python Programming — University of Moratuwa</div>
-          <div class="cert card glass">Web Development — University of Moratuwa</div>
-          <div class="cert card glass">English Course — Sun Vision English Academy</div>
-          <div class="cert card glass">Diploma in English — SITC Campus</div>
-          <div class="cert card glass">Diploma in Psychology and Counselling — SITC Campus</div>
+          <div class="cert card glass stagger-card"><p>Python Programming — University of Moratuwa</p></div>
+          <div class="cert card glass stagger-card"><p>Web Development — University of Moratuwa</p></div>
+          <div class="cert card glass stagger-card"><p>English Course — Sun Vision English Academy</p></div>
+          <div class="cert card glass stagger-card"><p>Diploma in English — SITC Campus</p></div>
+          <div class="cert card glass stagger-card"><p>Diploma in Psychology and Counselling — SITC Campus</p></div>
         </div>
       </section>
 
       <section id="learning" class="learning container reveal">
         <h2>Currently Exploring</h2>
         <div class="learning-pills">
-          <span>Full-Stack Development</span>
-          <span>Cloud Technologies</span>
-          <span>Mobile Application Development</span>
-          <span>AI & Emerging Technologies</span>
-          <span>Modern Web Development</span>
+          <span class="chip-pop">Full-Stack Development</span>
+          <span class="chip-pop">Cloud Technologies</span>
+          <span class="chip-pop">Mobile Application Development</span>
+          <span class="chip-pop">AI &amp; Emerging Technologies</span>
+          <span class="chip-pop">Modern Web Development</span>
         </div>
       </section>
 
-      <section id="contact" class="contact container reveal">
+      <section id="contact" class="contact container reveal" data-section>
         <h2>Let's Build Something Together</h2>
-        <p>Have an opportunity, project idea, or simply want to connect? I'd love to hear from you.</p>
+        <p class="contact-intro justify-text">Have an opportunity, project idea, or simply want to connect? I'd love to hear from you.</p>
 
         <div class="contact-grid">
-          <div class="contact-info card glass">
-            <p>📧 <a href="mailto:amandashiromani40@gmail.com">amandashiromani40@gmail.com</a></p>
-            <p>💼 <a href="YOUR_LINKEDIN_URL">LinkedIn</a></p>
-            <p>💻 <a href="YOUR_GITHUB_URL">GitHub</a></p>
+          <div class="contact-side">
+            <div class="contact-info card glass stagger-card">
+              <p class="contact-item">
+                <span class="contact-label">Email</span>
+                <a href="mailto:amandashiromani40@gmail.com">amandashiromani40@gmail.com</a>
+              </p>
+              <p class="contact-item">
+                <span class="contact-label">Location</span>
+                <span>Malabe, Colombo, Sri Lanka</span>
+              </p>
+            </div>
+
+            <div class="social-row contact-socials" aria-label="Connect on social platforms">
+              <a class="social-btn social-github" href="https://github.com/amaashii" target="_blank" rel="noopener" aria-label="GitHub">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2z"/>
+                </svg>
+                <span class="social-label">GitHub</span>
+              </a>
+              <a class="social-btn social-linkedin" href="https://www.linkedin.com/in/amanda-shiromani" target="_blank" rel="noopener" aria-label="LinkedIn">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/>
+                </svg>
+                <span class="social-label">LinkedIn</span>
+              </a>
+              <a class="social-btn social-whatsapp" href="https://wa.me/94769425696" target="_blank" rel="noopener" aria-label="WhatsApp">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M12.031 2C6.504 2 2.008 6.494 2.008 12.02c0 1.766.462 3.49 1.34 5.008L2 22l5.107-1.339a9.98 9.98 0 0 0 4.922 1.298h.004c5.525 0 10.021-4.496 10.023-10.023.001-2.677-1.04-5.194-2.932-7.088A9.957 9.957 0 0 0 12.031 2zm5.822 14.23c-.246.693-1.43 1.326-1.99 1.408-.509.076-1.17.108-1.89-.12-.436-.139-.996-.324-1.713-.633-3.014-1.302-4.982-4.337-5.132-4.537-.15-.2-1.224-1.629-1.224-3.107 0-1.479.774-2.205 1.049-2.505.275-.3.6-.375.8-.375.2 0 .4.002.575.011.184.009.431-.07.674.515.25.601.85 2.079.925 2.23.075.15.125.325.025.525-.1.2-.15.325-.3.5-.15.175-.315.39-.45.524-.15.15-.306.312-.131.612.175.3.778 1.284 1.67 2.08 1.148 1.023 2.115 1.34 2.415 1.49.3.15.475.125.65-.075.175-.2.75-.875.95-1.175.2-.3.4-.25.675-.15.275.1 1.75.825 2.05.975.3.15.5.225.575.35.075.125.075.725-.171 1.418z"/>
+                </svg>
+                <span class="social-label">WhatsApp</span>
+              </a>
+              <a class="social-btn social-email" href="mailto:amandashiromani40@gmail.com" aria-label="Email">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="2" y="4" width="20" height="16" rx="2"/>
+                  <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+                </svg>
+                <span class="social-label">Email</span>
+              </a>
+            </div>
           </div>
 
-          <form class="contact-form card glass" action="#" method="post" onsubmit="return handleContact(event)">
+          <form class="contact-form card glass stagger-card" action="#" method="post" onsubmit="return handleContact(event)">
             <label><span>Name</span><input name="name" required></label>
             <label><span>Email</span><input type="email" name="email" required></label>
             <label><span>Subject</span><input name="subject"></label>
@@ -289,22 +367,16 @@
     </main>
 
     <footer class="footer">
-      <div class="container footer-inner">
-        <div>
-          <strong>Amanda Shiromani</strong>
-          <div class="muted">Information Technology Undergraduate | Full-Stack Developer</div>
-        </div>
-        <div class="footer-actions">
-          <div class="social">
-            <a href="YOUR_GITHUB_URL">GitHub</a>
-            <a href="YOUR_LINKEDIN_URL">LinkedIn</a>
-            <a href="mailto:amandashiromani40@gmail.com">Email</a>
-          </div>
-          <button id="back-to-top" class="btn small">↑ Top</button>
-        </div>
+      <div class="container">
+        <p class="credit">© 2026 Amanda Shiromani · Malabe, Colombo, Sri Lanka</p>
       </div>
-      <div class="credit">Designed & Built by Amanda Shiromani</div>
     </footer>
+
+    <button id="back-to-top" class="back-to-top" type="button" aria-label="Back to top">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polyline points="18 15 12 9 6 15"/>
+      </svg>
+    </button>
 
     <!-- EmailJS (optional) and config (place credentials in assets/js/config.js) -->
     <script src="https://cdn.jsdelivr.net/npm/emailjs-com@2.6.4/dist/email.min.js"></script>
