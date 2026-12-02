@@ -205,56 +205,65 @@ document.addEventListener('DOMContentLoaded',()=>{
     document.querySelectorAll('.reveal').forEach(sec=>revealObserver.observe(sec));
   }
 
-  // 6. Contact form handler (EmailJS or Formspree)
-  window.handleContact = async function(e){
-    e.preventDefault();
-    const form = e.target;
-    const submitBtn = form.querySelector('button[type=submit]');
-    const formData = new FormData(form);
-    const name = formData.get('name')?.trim();
-    const email = formData.get('email')?.trim();
-    const subject = formData.get('subject')?.trim() || '(No subject)';
-    const message = formData.get('message')?.trim();
-    if(!name || !email || !message){
-      alert('Please complete name, email and message.');
-      return false;
-    }
+  // 6. Contact form (Google Apps Script Web App)
+  (function () {
+    var SCRIPT_URL = 'PASTE_WEB_APP_URL_HERE';
+    var form = document.getElementById('contact-form');
+    if (!form) return;
+    var btn = document.getElementById('send-btn');
+    var status = document.getElementById('form-status');
+    var thanks = document.getElementById('thanks');
+    var again = document.getElementById('again');
 
-    function setLoading(on){
-      if(submitBtn){submitBtn.disabled=on; submitBtn.textContent = on ? 'Sending...' : 'Send Message';}
-    }
-
-    setLoading(true);
-    const cfg = window.SITE_CONFIG || {};
-    try{
-      if(cfg.EMAILJS && cfg.EMAILJS.USER_ID && cfg.EMAILJS.SERVICE_ID && cfg.EMAILJS.TEMPLATE_ID && window.emailjs){
-        if(!window.emailjs.__initialized) { emailjs.init(cfg.EMAILJS.USER_ID); window.emailjs.__initialized = true; }
-        const templateParams = {from_name:name, from_email:email, subject, message, reply_to: email};
-        await emailjs.send(cfg.EMAILJS.SERVICE_ID, cfg.EMAILJS.TEMPLATE_ID, templateParams);
-        alert('Message sent successfully! ✨');
-        form.reset();
-        setLoading(false);
-        return false;
+    form.addEventListener('input', function () {
+      if (form.classList.contains('was-validated') && form.checkValidity()) {
+        form.classList.remove('was-validated');
+        status.textContent = '';
+        status.classList.remove('is-error');
       }
+    });
 
-      if(cfg.FORMSPREE_ENDPOINT){
-        const resp = await fetch(cfg.FORMSPREE_ENDPOINT, {method:'POST', body:formData, headers:{'Accept':'application/json'}});
-        const json = await resp.json();
-        if(resp.ok){ alert('Message sent successfully! ✨'); form.reset(); setLoading(false); return false; }
-        throw new Error((json && json.error) ? json.error : 'Formspree error');
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      status.textContent = '';
+      status.classList.remove('is-error');
+      if (!form.checkValidity()) {
+        form.classList.add('was-validated');
+        status.textContent = 'Please fill in all fields with a valid email.';
+        status.classList.add('is-error');
+        return;
       }
+      form.classList.remove('was-validated');
+      btn.disabled = true;
+      btn.classList.add('is-sending');
+      btn.textContent = 'Sending...';
+      fetch(SCRIPT_URL, { method: 'POST', body: new URLSearchParams(new FormData(form)) })
+        .then(function (res) { return res.json(); })
+        .then(function (data) {
+          if (!data.success) throw new Error('failed');
+          form.hidden = true;
+          thanks.hidden = false;
+          form.reset();
+        })
+        .catch(function () {
+          status.textContent = 'Something went wrong. Please try again or email me at amandashiromani40@gmail.com';
+          status.classList.add('is-error');
+        })
+        .finally(function () {
+          btn.disabled = false;
+          btn.classList.remove('is-sending');
+          btn.textContent = 'Send message';
+        });
+    });
 
-      alert('Contact form is not configured. Please add EmailJS or Formspree credentials in assets/js/config.js');
-      setLoading(false);
-      return false;
-
-    }catch(err){
-      console.error(err);
-      alert('Something went wrong. Please try again.');
-      setLoading(false);
-      return false;
-    }
-  };
+    again.addEventListener('click', function () {
+      thanks.hidden = true;
+      form.hidden = false;
+      form.classList.remove('was-validated');
+      status.textContent = '';
+      status.classList.remove('is-error');
+    });
+  })();
 
   // 7. Lightweight particle background (static subtle frame on phones & reduced motion for smooth scrolling)
   const canvas=document.getElementById('bg-canvas');
