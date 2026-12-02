@@ -312,74 +312,88 @@
               </div>
             </div>
 
-            <!-- Featured Final-Year Research Card (wide, first) -->
-            <article class="featured-research glass stagger-card" data-project-slug="research" data-project-title="AI-Driven Quality Assurance and Blockchain-Based Traceability Framework for the Sri Lankan Fruit Export Industry">
-              <div class="featured-inner">
-                <div class="featured-layout">
-                  <div class="featured-media-col">
-                    <button type="button" class="project-media-btn" aria-label="View Final-Year Research screenshot full size">
-                      <img src="images/projects/research.jpg" alt="AI-Driven Quality Assurance and Blockchain-Based Traceability Framework screenshot" loading="lazy" onerror="this.hidden=true;this.nextElementSibling.classList.add('visible');">
-                      <span class="media-placeholder" aria-hidden="true">FR</span>
-                    </button>
-                    <div class="project-gallery-strip" hidden></div>
-                  </div>
-                  <div class="featured-content-col">
-                    <div class="featured-top-row">
-                      <span class="research-badge">Final-Year Research</span>
-                      <div class="tag-row">
-                        <span class="badge">Blockchain</span>
-                        <span class="badge">AI/ML</span>
-                        <span class="badge">Mobile App</span>
-                        <span class="badge">Analytics</span>
+            <div class="carousel-shell" id="projects-carousel">
+              <div class="carousel-viewport" id="carousel-viewport" aria-live="polite"></div>
+              <div class="carousel-controls" aria-label="Projects pages">
+                <button type="button" id="carousel-prev" class="carousel-nav-btn" aria-label="Previous projects page">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+                  <span>Prev</span>
+                </button>
+                <div class="carousel-dots" id="carousel-dots" role="tablist" aria-label="Choose projects slide"></div>
+                <button type="button" id="carousel-next" class="carousel-nav-btn" aria-label="Next projects page">
+                  <span>Next</span>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <!-- Source pool for paged Projects carousel -->
+            <div id="projects-pool" hidden>
+              <!-- Featured Final-Year Research Card (wide, first) -->
+              <article class="featured-research glass research-slide-item" data-project-slug="research" data-project-title="AI-Driven Quality Assurance and Blockchain-Based Traceability Framework for the Sri Lankan Fruit Export Industry">
+                <div class="featured-inner">
+                  <div class="featured-layout">
+                    <div class="featured-media-col">
+                      <button type="button" class="project-media-btn" aria-label="View Final-Year Research screenshot full size">
+                        <img src="images/projects/research.jpg" alt="AI-Driven Quality Assurance and Blockchain-Based Traceability Framework screenshot" loading="lazy" onerror="this.hidden=true;this.nextElementSibling.classList.add('visible');">
+                        <span class="media-placeholder" aria-hidden="true">FR</span>
+                      </button>
+                    </div>
+                    <div class="featured-content-col">
+                      <div class="featured-top-row">
+                        <span class="research-badge">Final-Year Research</span>
+                        <div class="tag-row">
+                          <span class="badge">Blockchain</span>
+                          <span class="badge">AI/ML</span>
+                          <span class="badge">Mobile App</span>
+                          <span class="badge">Analytics</span>
+                        </div>
+                      </div>
+                      <h3 class="research-title">AI-Driven Quality Assurance and Blockchain-Based Traceability Framework for the Sri Lankan Fruit Export Industry</h3>
+                      <p class="research-summary justify-text">Combines AI-powered quality assurance for Sri Lankan fruit exports with a tamper-evident blockchain ledger to guarantee end-to-end traceability, transparency, and data-backed export decisions across the supply chain.</p>
+                      <div class="contribution-block">
+                        <h4 class="contribution-heading">My contribution</h4>
+                        <ul class="contribution-list">
+                          <li>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="7" height="7" rx="1"/><rect x="15" y="7" width="7" height="7" rx="1"/><path d="M9 10.5h6"/><rect x="8.5" y="15" width="7" height="7" rx="1"/><path d="M12 10.5V15"/></svg>
+                            <span>Blockchain-Based Traceability</span>
+                          </li>
+                          <li>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                            <span>Supply Chain Analytics</span>
+                          </li>
+                          <li>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+                            <span>Export Decision Support</span>
+                          </li>
+                          <li>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+                            <span>Mobile App Integration</span>
+                          </li>
+                        </ul>
                       </div>
                     </div>
-                    <h3 class="research-title">AI-Driven Quality Assurance and Blockchain-Based Traceability Framework for the Sri Lankan Fruit Export Industry</h3>
-                    <p class="research-summary justify-text">Combines AI-powered quality assurance for Sri Lankan fruit exports with a tamper-evident blockchain ledger to guarantee end-to-end traceability, transparency, and data-backed export decisions across the supply chain.</p>
-                    <div class="contribution-block">
-                      <h4 class="contribution-heading">My contribution</h4>
-                      <ul class="contribution-list">
-                        <li>
-                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="7" height="7" rx="1"/><rect x="15" y="7" width="7" height="7" rx="1"/><path d="M9 10.5h6"/><rect x="8.5" y="15" width="7" height="7" rx="1"/><path d="M12 10.5V15"/></svg>
-                          <span>Blockchain-Based Traceability</span>
-                        </li>
-                        <li>
-                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
-                          <span>Supply Chain Analytics</span>
-                        </li>
-                        <li>
-                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
-                          <span>Export Decision Support</span>
-                        </li>
-                        <li>
-                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
-                          <span>Mobile App Integration</span>
-                        </li>
-                      </ul>
-                    </div>
+                  </div>
+                  <div class="flow-wrap" aria-label="Research workflow diagram">
+                    <ol class="flow-diagram">
+                      <li class="flow-step"><span class="flow-box glass">Farm</span></li>
+                      <li class="flow-step"><span class="flow-box glass">AI Quality Check</span></li>
+                      <li class="flow-step"><span class="flow-box glass">Blockchain Record</span></li>
+                      <li class="flow-step"><span class="flow-box glass">Analytics</span></li>
+                      <li class="flow-step"><span class="flow-box glass">Export Decision</span></li>
+                      <li class="flow-step"><span class="flow-box glass">Mobile App</span></li>
+                    </ol>
                   </div>
                 </div>
-                <div class="flow-wrap" aria-label="Research workflow diagram">
-                  <ol class="flow-diagram">
-                    <li class="flow-step"><span class="flow-box glass">Farm</span></li>
-                    <li class="flow-step"><span class="flow-box glass">AI Quality Check</span></li>
-                    <li class="flow-step"><span class="flow-box glass">Blockchain Record</span></li>
-                    <li class="flow-step"><span class="flow-box glass">Analytics</span></li>
-                    <li class="flow-step"><span class="flow-box glass">Export Decision</span></li>
-                    <li class="flow-step"><span class="flow-box glass">Mobile App</span></li>
-                  </ol>
-                </div>
-              </div>
-            </article>
+              </article>
 
-            <!-- 7 Project Cards Grid (1 col phone, 2 tablet, 3 desktop) -->
-            <div class="projects-grid" id="projects-grid">
-              <article class="project-card glass stagger-card" data-category="web" data-project-slug="sliit-one-access" data-project-title="SLIIT One Access">
+              <!-- 7 Project Cards -->
+              <article class="project-card glass" data-category="web" data-project-slug="sliit-one-access" data-project-title="SLIIT One Access">
                 <div class="project-media-wrap">
                   <button type="button" class="project-media-btn" aria-label="View SLIIT One Access screenshot full size">
                     <img src="images/projects/sliit-one-access.jpg" alt="SLIIT One Access screenshot" loading="lazy" onerror="this.hidden=true;this.nextElementSibling.classList.add('visible');">
                     <span class="media-placeholder" aria-hidden="true">SO</span>
                   </button>
-                  <div class="project-gallery-strip" hidden></div>
                 </div>
                 <div class="project-body">
                   <div class="project-meta">
@@ -397,13 +411,12 @@
                 </div>
               </article>
 
-              <article class="project-card glass stagger-card" data-category="web" data-project-slug="clothing-management" data-project-title="Online Clothing Management System">
+              <article class="project-card glass" data-category="web" data-project-slug="clothing-management" data-project-title="Online Clothing Management System">
                 <div class="project-media-wrap">
                   <button type="button" class="project-media-btn" aria-label="View Online Clothing Management System screenshot full size">
                     <img src="images/projects/clothing-management.jpg" alt="Online Clothing Management System screenshot" loading="lazy" onerror="this.hidden=true;this.nextElementSibling.classList.add('visible');">
                     <span class="media-placeholder" aria-hidden="true">OC</span>
                   </button>
-                  <div class="project-gallery-strip" hidden></div>
                 </div>
                 <div class="project-body">
                   <div class="project-meta">
@@ -421,13 +434,12 @@
                 </div>
               </article>
 
-              <article class="project-card glass stagger-card" data-category="android" data-project-slug="finance-tracker" data-project-title="Finance Tracker">
+              <article class="project-card glass" data-category="android" data-project-slug="finance-tracker" data-project-title="Finance Tracker">
                 <div class="project-media-wrap">
                   <button type="button" class="project-media-btn" aria-label="View Finance Tracker screenshot full size">
                     <img src="images/projects/finance-tracker.jpg" alt="Finance Tracker screenshot" loading="lazy" onerror="this.hidden=true;this.nextElementSibling.classList.add('visible');">
                     <span class="media-placeholder" aria-hidden="true">FT</span>
                   </button>
-                  <div class="project-gallery-strip" hidden></div>
                 </div>
                 <div class="project-body">
                   <div class="project-meta">
@@ -445,13 +457,12 @@
                 </div>
               </article>
 
-              <article class="project-card glass stagger-card" data-category="web" data-project-slug="money-manager" data-project-title="Money Manager">
+              <article class="project-card glass" data-category="web" data-project-slug="money-manager" data-project-title="Money Manager">
                 <div class="project-media-wrap">
                   <button type="button" class="project-media-btn" aria-label="View Money Manager screenshot full size">
                     <img src="images/projects/money-manager.jpg" alt="Money Manager screenshot" loading="lazy" onerror="this.hidden=true;this.nextElementSibling.classList.add('visible');">
                     <span class="media-placeholder" aria-hidden="true">MM</span>
                   </button>
-                  <div class="project-gallery-strip" hidden></div>
                 </div>
                 <div class="project-body">
                   <div class="project-meta">
@@ -468,13 +479,12 @@
                 </div>
               </article>
 
-              <article class="project-card glass stagger-card" data-category="android" data-project-slug="film-app" data-project-title="Film App">
+              <article class="project-card glass" data-category="android" data-project-slug="film-app" data-project-title="Film App">
                 <div class="project-media-wrap">
                   <button type="button" class="project-media-btn" aria-label="View Film App screenshot full size">
                     <img src="images/projects/film-app.jpg" alt="Film App screenshot" loading="lazy" onerror="this.hidden=true;this.nextElementSibling.classList.add('visible');">
                     <span class="media-placeholder" aria-hidden="true">FA</span>
                   </button>
-                  <div class="project-gallery-strip" hidden></div>
                 </div>
                 <div class="project-body">
                   <div class="project-meta">
@@ -490,13 +500,12 @@
                 </div>
               </article>
 
-              <article class="project-card glass stagger-card" data-category="web" data-project-slug="event-planning" data-project-title="Online Event Planning">
+              <article class="project-card glass" data-category="web" data-project-slug="event-planning" data-project-title="Online Event Planning">
                 <div class="project-media-wrap">
                   <button type="button" class="project-media-btn" aria-label="View Online Event Planning screenshot full size">
                     <img src="images/projects/event-planning.jpg" alt="Online Event Planning screenshot" loading="lazy" onerror="this.hidden=true;this.nextElementSibling.classList.add('visible');">
                     <span class="media-placeholder" aria-hidden="true">EP</span>
                   </button>
-                  <div class="project-gallery-strip" hidden></div>
                 </div>
                 <div class="project-body">
                   <div class="project-meta">
@@ -513,13 +522,12 @@
                 </div>
               </article>
 
-              <article class="project-card glass stagger-card" data-category="web" data-project-slug="teacher-trainer" data-project-title="Online Teacher Trainer">
+              <article class="project-card glass" data-category="web" data-project-slug="teacher-trainer" data-project-title="Online Teacher Trainer">
                 <div class="project-media-wrap">
                   <button type="button" class="project-media-btn" aria-label="View Online Teacher Trainer screenshot full size">
                     <img src="images/projects/teacher-trainer.jpg" alt="Online Teacher Trainer screenshot" loading="lazy" onerror="this.hidden=true;this.nextElementSibling.classList.add('visible');">
                     <span class="media-placeholder" aria-hidden="true">TT</span>
                   </button>
-                  <div class="project-gallery-strip" hidden></div>
                 </div>
                 <div class="project-body">
                   <div class="project-meta">
