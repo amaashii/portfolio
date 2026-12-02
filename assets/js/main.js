@@ -1,4 +1,4 @@
-// Page-to-page portfolio router, carousel, animations, and contact form
+// Page-to-page portfolio router, project filters, multi-photo galleries, lightbox, animations, and contact form
 document.addEventListener('DOMContentLoaded',()=>{
   const ROUTES=['home','about','experience','education','projects','skills','certifications','contact'];
   const ROUTE_LABELS={
@@ -248,6 +248,7 @@ document.addEventListener('DOMContentLoaded',()=>{
     if(!nextPage) return;
 
     setMenuOpen(false);
+    if(lbOpen) closeLightbox(false);
     updateActiveNav(nextRoute);
     updateFooterPager(nextRoute);
 
@@ -297,7 +298,7 @@ document.addEventListener('DOMContentLoaded',()=>{
         runHomeCounters();
       }
       if(nextRoute === 'projects'){
-        renderCarousel(false);
+        discoverProjectGalleries();
       }
 
       if(!isInitial){
@@ -335,154 +336,334 @@ document.addEventListener('DOMContentLoaded',()=>{
     a.addEventListener('click',()=>setMenuOpen(false));
   });
 
-  // 8. Projects Carousel (Research Slide 1 + 2x2 desktop / 1-per-slide mobile, Filters, Swipe, Keyboard)
-  const pool=document.getElementById('projects-pool');
-  const viewport=document.getElementById('carousel-viewport');
-  const dotsWrap=document.getElementById('carousel-dots');
-  const prevBtn=document.getElementById('carousel-prev');
-  const nextBtn=document.getElementById('carousel-next');
+  // 8. Projects Filter, Optional Multi-Photo Galleries (<slug>-1..-3.jpg), & Accessible Lightbox
+  const projectsPage=document.getElementById('projects');
+  const featuredCard=projectsPage ? projectsPage.querySelector('.featured-research') : null;
+  const projectCards=projectsPage ? Array.from(projectsPage.querySelectorAll('#projects-grid .project-card')) : [];
+  const allProjectEls=projectsPage ? Array.from(projectsPage.querySelectorAll('[data-project-slug]')) : [];
   const filterBtns=document.querySelectorAll('.filter-btn');
 
-  let activeFilter='all';
-  let activeSlide=0;
-  let slideCount=1;
-  let lastPerPage=window.innerWidth >= 768 ? 4 : 1;
-
-  function buildSlides(){
-    if(!pool) return [];
-    const slides=[];
-    const perPage=window.innerWidth >= 768 ? 4 : 1;
-
-    if(activeFilter === 'all'){
-      const researchNode=pool.querySelector('.research-slide-item');
-      if(researchNode){
-        slides.push({type:'research', nodes:[researchNode]});
-      }
+  // Ensure any image that failed before JS initialized shows its clean gradient initials placeholder
+  allProjectEls.forEach((card)=>{
+    const img=card.querySelector('.project-media-btn img');
+    const ph=card.querySelector('.media-placeholder');
+    if(img && ph && img.complete && img.naturalWidth === 0){
+      img.hidden=true;
+      ph.classList.add('visible');
     }
+  });
 
-    const cards=Array.from(pool.querySelectorAll('.project-card')).filter((card)=>{
-      return activeFilter === 'all' || card.dataset.category === activeFilter;
-    });
+  // Store discovered galleries keyed by project slug: [{ src, alt, caption }]
+  const projectGalleries=new Map();
+  let galleriesDiscovered=false;
 
-    for(let i=0; i < cards.length; i += perPage){
-      slides.push({type:'grid', nodes:cards.slice(i, i + perPage)});
-    }
-    return slides;
+  function isImgUsable(img){
+    return Boolean(img && !img.hidden && (!img.complete || img.naturalWidth > 0));
   }
 
-  function renderCarousel(animateDirection){
-    if(!viewport || !dotsWrap) return;
-    const slides=buildSlides();
-    slideCount=Math.max(1, slides.length);
-    if(activeSlide >= slideCount) activeSlide=0;
-    if(activeSlide < 0) activeSlide=slideCount - 1;
+  function getBasePhoto(card){
+    const img=card.querySelector('.project-media-btn img');
+    const title=card.dataset.projectTitle || 'Project';
+    if(!img || !isImgUsable(img)) return null;
+    return {
+      src:img.getAttribute('src'),
+      alt:img.getAttribute('alt') || (title + ' screenshot'),
+      caption:title
+    };
+  }
 
-    viewport.innerHTML='';
-    const current=slides[activeSlide];
-    if(current){
-      const slideEl=document.createElement('div');
-      slideEl.className='carousel-slide';
-      if(animateDirection === 'next' && !prefersReducedMotion) slideEl.classList.add('slide-from-right');
-      if(animateDirection === 'prev' && !prefersReducedMotion) slideEl.classList.add('slide-from-left');
-
-      if(current.type === 'research'){
-        slideEl.appendChild(current.nodes[0].cloneNode(true));
-      } else {
-        const gridEl=document.createElement('div');
-        gridEl.className='carousel-grid';
-        current.nodes.forEach((node)=>{
-          gridEl.appendChild(node.cloneNode(true));
-        });
-        slideEl.appendChild(gridEl);
-      }
-      viewport.appendChild(slideEl);
-    }
-
-    // Update dots
-    dotsWrap.innerHTML='';
-    for(let i=0; i < slideCount; i++){
-      const dot=document.createElement('button');
-      dot.type='button';
-      dot.className='carousel-dot' + (i === activeSlide ? ' active' : '');
-      dot.setAttribute('role','tab');
-      dot.setAttribute('aria-selected', String(i === activeSlide));
-      dot.setAttribute('aria-label', 'Slide ' + (i + 1) + ' of ' + slideCount);
-      dot.addEventListener('click',()=>{
-        if(i === activeSlide) return;
-        const dir=i > activeSlide ? 'next' : 'prev';
-        activeSlide=i;
-        renderCarousel(dir);
+  function probeExtraPhoto(url){
+    if(window.location.protocol === 'file:'){
+      return new Promise((resolve)=>{
+        const testImg=new Image();
+        testImg.onload=()=>resolve(true);
+        testImg.onerror=()=>resolve(false);
+        testImg.src=url;
       });
-      dotsWrap.appendChild(dot);
     }
-
-    if(prevBtn) prevBtn.disabled=slideCount <= 1;
-    if(nextBtn) nextBtn.disabled=slideCount <= 1;
+    return fetch(url, { method:'HEAD', cache:'no-cache' })
+      .then((res)=>{
+        if(!res.ok) return false;
+        const ct=(res.headers.get('content-type') || '').toLowerCase();
+        return ct.startsWith('image/');
+      })
+      .catch(()=>false);
   }
 
-  function stepCarousel(dir){
-    if(slideCount <= 1) return;
-    if(dir === 'next') activeSlide=(activeSlide + 1) % slideCount;
-    else activeSlide=(activeSlide - 1 + slideCount) % slideCount;
-    renderCarousel(dir);
+  function renderProjectGalleryStrip(card, items){
+    const strip=card.querySelector('.project-gallery-strip');
+    if(!strip || items.length <= 1) return;
+    strip.innerHTML='';
+    items.forEach((item, idx)=>{
+      const btn=document.createElement('button');
+      btn.type='button';
+      btn.className='gallery-thumb-btn';
+      btn.setAttribute('aria-label', 'Open photo ' + (idx + 1) + ' of ' + items.length + ' for ' + item.caption);
+      const thumb=document.createElement('img');
+      thumb.src=item.src;
+      thumb.alt='';
+      thumb.loading='lazy';
+      btn.appendChild(thumb);
+      btn.addEventListener('click',()=>{
+        openLightbox(items, idx, btn);
+      });
+      strip.appendChild(btn);
+    });
+    const badge=document.createElement('span');
+    badge.className='gallery-count-badge';
+    badge.textContent=items.length + ' photos';
+    strip.appendChild(badge);
+    strip.hidden=false;
   }
 
-  if(prevBtn) prevBtn.addEventListener('click',()=>stepCarousel('prev'));
-  if(nextBtn) nextBtn.addEventListener('click',()=>stepCarousel('next'));
+  function discoverProjectGalleries(){
+    if(galleriesDiscovered) return;
+    galleriesDiscovered=true;
 
+    allProjectEls.forEach(async (card)=>{
+      const slug=card.dataset.projectSlug;
+      const title=card.dataset.projectTitle || 'Project';
+      if(!slug) return;
+
+      const items=[];
+      const base=getBasePhoto(card);
+      if(base) items.push(base);
+
+      for(let n=1; n <= 3; n++){
+        const extraUrl='images/projects/' + slug + '-' + n + '.jpg';
+        const exists=await probeExtraPhoto(extraUrl);
+        if(!exists) break;
+        items.push({
+          src:extraUrl,
+          alt:title + ' screenshot ' + (n + 1),
+          caption:title
+        });
+      }
+
+      projectGalleries.set(slug, items);
+      if(items.length > 1){
+        renderProjectGalleryStrip(card, items);
+      }
+    });
+  }
+
+  // Category Filters (All / Web / Android)
+  let activeFilter='all';
   filterBtns.forEach((btn)=>{
     btn.addEventListener('click',()=>{
       activeFilter=btn.getAttribute('data-filter') || 'all';
-      activeSlide=0;
       filterBtns.forEach((b)=>{
         const isOn=b === btn;
         b.classList.toggle('active', isOn);
         b.setAttribute('aria-pressed', String(isOn));
       });
-      renderCarousel('next');
+
+      if(featuredCard){
+        const showFeatured=activeFilter === 'all';
+        featuredCard.classList.toggle('is-filtered-out', !showFeatured);
+        if(showFeatured) featuredCard.classList.add('visible');
+      }
+
+      let visibleIdx=0;
+      projectCards.forEach((card)=>{
+        const match=activeFilter === 'all' || card.dataset.category === activeFilter;
+        card.classList.toggle('is-filtered-out', !match);
+        card.classList.remove('filter-enter');
+        if(match){
+          card.classList.add('visible');
+          if(!prefersReducedMotion){
+            void card.offsetWidth;
+            card.style.animationDelay=(Math.min(visibleIdx, 6) * 45) + 'ms';
+            card.classList.add('filter-enter');
+          }
+          visibleIdx+=1;
+        }
+      });
     });
   });
 
-  // Touch swipe on Projects carousel
-  if(viewport){
-    let touchStartX=0;
-    let touchStartY=0;
-    viewport.addEventListener('touchstart',(e)=>{
+  // Accessible Lightbox Controller
+  const lightbox=document.getElementById('lightbox');
+  const lbBackdrop=document.getElementById('lb-backdrop');
+  const lbClose=document.getElementById('lb-close');
+  const lbPrev=document.getElementById('lb-prev');
+  const lbNext=document.getElementById('lb-next');
+  const lbStage=document.getElementById('lb-stage');
+  const lbImg=document.getElementById('lb-img');
+  const lbCaption=document.getElementById('lb-caption');
+  const lbCounter=document.getElementById('lb-counter');
+  const lbThumbs=document.getElementById('lb-thumbs');
+
+  let lbOpen=false;
+  let lbItems=[];
+  let lbIndex=0;
+  let lbOpener=null;
+
+  function renderLightbox(){
+    if(!lbItems.length || !lbImg) return;
+    const item=lbItems[lbIndex];
+    lbImg.src=item.src;
+    lbImg.alt=item.alt || item.caption || 'Project screenshot';
+    if(lbCaption) lbCaption.textContent=item.caption || '';
+    if(lbCounter) lbCounter.textContent=(lbIndex + 1) + ' / ' + lbItems.length;
+
+    const multi=lbItems.length > 1;
+    if(lbPrev) lbPrev.hidden=!multi;
+    if(lbNext) lbNext.hidden=!multi;
+
+    if(lbThumbs){
+      if(multi){
+        lbThumbs.innerHTML='';
+        lbItems.forEach((it, idx)=>{
+          const tBtn=document.createElement('button');
+          tBtn.type='button';
+          tBtn.className='lb-thumb-btn' + (idx === lbIndex ? ' active' : '');
+          tBtn.setAttribute('aria-label', 'View image ' + (idx + 1) + ': ' + (it.caption || ''));
+          tBtn.setAttribute('aria-current', idx === lbIndex ? 'true' : 'false');
+          const tImg=document.createElement('img');
+          tImg.src=it.src;
+          tImg.alt='';
+          tBtn.appendChild(tImg);
+          tBtn.addEventListener('click',()=>{
+            lbIndex=idx;
+            renderLightbox();
+          });
+          lbThumbs.appendChild(tBtn);
+        });
+        lbThumbs.hidden=false;
+      } else {
+        lbThumbs.hidden=true;
+        lbThumbs.innerHTML='';
+      }
+    }
+  }
+
+  function openLightbox(items, startIdx, openerEl){
+    if(!lightbox || !items || !items.length) return;
+    lbItems=items;
+    lbIndex=Math.max(0, Math.min(startIdx, items.length - 1));
+    lbOpener=openerEl || document.activeElement;
+    lbOpen=true;
+    lightbox.hidden=false;
+    document.body.classList.add('lightbox-open');
+    renderLightbox();
+    if(lbClose) lbClose.focus();
+  }
+
+  function closeLightbox(restoreFocus){
+    if(!lightbox || !lbOpen) return;
+    lbOpen=false;
+    lightbox.hidden=true;
+    document.body.classList.remove('lightbox-open');
+    if(restoreFocus && lbOpener && typeof lbOpener.focus === 'function'){
+      lbOpener.focus();
+    }
+    lbOpener=null;
+  }
+
+  function stepLightbox(delta){
+    if(!lbOpen || lbItems.length <= 1) return;
+    lbIndex=(lbIndex + delta + lbItems.length) % lbItems.length;
+    renderLightbox();
+  }
+
+  // Click any project photo to open Lightbox
+  allProjectEls.forEach((card)=>{
+    const mediaBtn=card.querySelector('.project-media-btn');
+    if(!mediaBtn) return;
+    mediaBtn.addEventListener('click',()=>{
+      const slug=card.dataset.projectSlug;
+      const ownGallery=projectGalleries.get(slug);
+
+      // If this project has extra photos (<slug>-1..-3.jpg), browse its own gallery
+      if(ownGallery && ownGallery.length > 1){
+        openLightbox(ownGallery, 0, mediaBtn);
+        return;
+      }
+
+      // Otherwise browse across all currently visible projects with valid images
+      const visibleItems=[];
+      let startIdx=-1;
+      allProjectEls.forEach((el)=>{
+        if(el.classList.contains('is-filtered-out')) return;
+        const photo=getBasePhoto(el);
+        if(!photo) return;
+        if(el === card) startIdx=visibleItems.length;
+        visibleItems.push(photo);
+      });
+
+      if(startIdx >= 0 && visibleItems.length){
+        openLightbox(visibleItems, startIdx, mediaBtn);
+      }
+    });
+  });
+
+  if(lbPrev) lbPrev.addEventListener('click',()=>stepLightbox(-1));
+  if(lbNext) lbNext.addEventListener('click',()=>stepLightbox(1));
+  if(lbClose) lbClose.addEventListener('click',()=>closeLightbox(true));
+  if(lbBackdrop) lbBackdrop.addEventListener('click',()=>closeLightbox(true));
+
+  // Keyboard navigation + Tab focus trap inside Lightbox
+  document.addEventListener('keydown',(e)=>{
+    if(!lbOpen || !lightbox) return;
+
+    if(e.key === 'Escape'){
+      e.preventDefault();
+      closeLightbox(true);
+      return;
+    }
+    if(e.key === 'ArrowLeft'){
+      e.preventDefault();
+      stepLightbox(-1);
+      return;
+    }
+    if(e.key === 'ArrowRight'){
+      e.preventDefault();
+      stepLightbox(1);
+      return;
+    }
+    if(e.key === 'Tab'){
+      const focusables=Array.from(lightbox.querySelectorAll('button:not([hidden]):not(:disabled)')).filter((el)=>{
+        return el.offsetParent !== null;
+      });
+      if(!focusables.length) return;
+      const first=focusables[0];
+      const last=focusables[focusables.length - 1];
+      if(e.shiftKey){
+        if(document.activeElement === first || !lightbox.contains(document.activeElement)){
+          e.preventDefault();
+          last.focus();
+        }
+      } else {
+        if(document.activeElement === last || !lightbox.contains(document.activeElement)){
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    }
+  });
+
+  // Phone touch swipe inside Lightbox
+  if(lbStage){
+    let lbTouchX=0;
+    let lbTouchY=0;
+    lbStage.addEventListener('touchstart',(e)=>{
       if(!e.touches.length) return;
-      touchStartX=e.touches[0].clientX;
-      touchStartY=e.touches[0].clientY;
+      lbTouchX=e.touches[0].clientX;
+      lbTouchY=e.touches[0].clientY;
     },{passive:true});
 
-    viewport.addEventListener('touchend',(e)=>{
+    lbStage.addEventListener('touchend',(e)=>{
       if(!e.changedTouches.length) return;
-      const dx=e.changedTouches[0].clientX - touchStartX;
-      const dy=e.changedTouches[0].clientY - touchStartY;
-      if(Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)){
-        stepCarousel(dx < 0 ? 'next' : 'prev');
+      const dx=e.changedTouches[0].clientX - lbTouchX;
+      const dy=e.changedTouches[0].clientY - lbTouchY;
+      if(Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)){
+        stepLightbox(dx < 0 ? 1 : -1);
       }
     },{passive:true});
   }
 
-  // Keyboard arrow navigation for Projects carousel
-  document.addEventListener('keydown',(e)=>{
-    if(currentRoute !== 'projects') return;
-    const tag=(document.activeElement && document.activeElement.tagName) || '';
-    if(tag === 'INPUT' || tag === 'TEXTAREA') return;
-    if(e.key === 'ArrowRight'){ e.preventDefault(); stepCarousel('next'); }
-    if(e.key === 'ArrowLeft'){ e.preventDefault(); stepCarousel('prev'); }
-  });
-
-  window.addEventListener('resize',()=>{
-    const perPage=window.innerWidth >= 768 ? 4 : 1;
-    if(perPage !== lastPerPage){
-      lastPerPage=perPage;
-      activeSlide=0;
-      if(currentRoute === 'projects') renderCarousel(false);
-    }
-  });
-
   // Initial route activation
-  renderCarousel(false);
   showRoute(resolveRouteFromHash(), true);
 
   // 9. Contact form (Google Apps Script Web App)
