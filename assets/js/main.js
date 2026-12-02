@@ -1,10 +1,22 @@
 // Page-to-page portfolio router, carousel, animations, and contact form
 document.addEventListener('DOMContentLoaded',()=>{
   const ROUTES=['home','about','experience','education','projects','skills','certifications','contact'];
+  const ROUTE_LABELS={
+    home:'Home',
+    about:'About',
+    experience:'Experience',
+    education:'Education',
+    projects:'Projects',
+    skills:'Skills',
+    certifications:'Certifications',
+    contact:'Contact'
+  };
   const navWrap=document.querySelector('.nav-wrap');
   const hamburger=document.getElementById('hamburger');
   const navLinks=document.getElementById('nav-links');
   const navAnchors=document.querySelectorAll('.nav-links a');
+  const footerPrev=document.getElementById('footer-prev');
+  const footerNext=document.getElementById('footer-next');
   const pages=Array.from(document.querySelectorAll('.page[data-page]'));
 
   const prefersReducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -201,12 +213,43 @@ document.addEventListener('DOMContentLoaded',()=>{
     });
   }
 
+  function updateFooterPager(route){
+    const idx=ROUTES.indexOf(route);
+    if(footerPrev){
+      if(idx > 0){
+        const prevRoute=ROUTES[idx - 1];
+        const prevLabel=ROUTE_LABELS[prevRoute];
+        footerPrev.hidden=false;
+        footerPrev.setAttribute('href','#' + prevRoute);
+        footerPrev.setAttribute('aria-label','Previous page: ' + prevLabel);
+        const span=footerPrev.querySelector('.footer-nav-label');
+        if(span) span.textContent=prevLabel;
+      } else {
+        footerPrev.hidden=true;
+      }
+    }
+    if(footerNext){
+      if(idx >= 0 && idx < ROUTES.length - 1){
+        const nextRoute=ROUTES[idx + 1];
+        const nextLabel=ROUTE_LABELS[nextRoute];
+        footerNext.hidden=false;
+        footerNext.setAttribute('href','#' + nextRoute);
+        footerNext.setAttribute('aria-label','Next page: ' + nextLabel);
+        const span=footerNext.querySelector('.footer-nav-label');
+        if(span) span.textContent=nextLabel;
+      } else {
+        footerNext.hidden=true;
+      }
+    }
+  }
+
   function showRoute(nextRoute, isInitial){
     const nextPage=pages.find((p)=>p.dataset.page === nextRoute);
     if(!nextPage) return;
 
     setMenuOpen(false);
     updateActiveNav(nextRoute);
+    updateFooterPager(nextRoute);
 
     if(nextPage.dataset.title){
       document.title=nextPage.dataset.title;
