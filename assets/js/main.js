@@ -50,7 +50,6 @@ document.addEventListener('DOMContentLoaded',()=>{
       }
     }
 
-    // Start gently after the hero name fade-in
     typewriterTimer=setTimeout(step, 450);
   }
   startIntroTypewriter();
@@ -169,7 +168,85 @@ document.addEventListener('DOMContentLoaded',()=>{
   },{rootMargin:'-28% 0px -55% 0px', threshold:0});
   navSections.forEach(s=>sectionObserver.observe(s));
 
-  // 5. Scroll Reveal & Staggered Cards / Chips / Social Buttons (run once)
+  // 5. Stats Counter Animation (counts up once when visible)
+  const statsStrip=document.querySelector('.stats-strip');
+  if(statsStrip){
+    const counterEls=statsStrip.querySelectorAll('[data-counter]');
+    function runCounters(){
+      counterEls.forEach(el=>{
+        const target=parseInt(el.getAttribute('data-counter'), 10) || 0;
+        const suffix=el.getAttribute('data-suffix') || '';
+        if(prefersReducedMotion || target <= 1){
+          el.textContent=target + suffix;
+          return;
+        }
+        const duration=900;
+        const start=performance.now();
+        function tick(now){
+          const progress=Math.min(1, (now - start) / duration);
+          const eased=1 - Math.pow(1 - progress, 3);
+          const value=Math.round(eased * target);
+          el.textContent=value + suffix;
+          if(progress < 1) requestAnimationFrame(tick);
+          else el.textContent=target + suffix;
+        }
+        el.textContent='0' + suffix;
+        requestAnimationFrame(tick);
+      });
+    }
+
+    if(prefersReducedMotion){
+      runCounters();
+    } else {
+      const counterObserver=new IntersectionObserver((entries)=>{
+        entries.forEach(entry=>{
+          if(entry.isIntersecting){
+            runCounters();
+            counterObserver.unobserve(entry.target);
+          }
+        });
+      },{threshold:0.25});
+      counterObserver.observe(statsStrip);
+    }
+  }
+
+  // 6. Project Filter Buttons (All / Web / Android)
+  const filterBtns=document.querySelectorAll('.filter-btn');
+  const projectCards=document.querySelectorAll('#projects-grid .project-card');
+  if(filterBtns.length && projectCards.length){
+    filterBtns.forEach(btn=>{
+      btn.addEventListener('click',()=>{
+        const filter=btn.getAttribute('data-filter') || 'all';
+        filterBtns.forEach(b=>{
+          const active=b===btn;
+          b.classList.toggle('active', active);
+          b.setAttribute('aria-pressed', String(active));
+        });
+
+        let visibleIndex=0;
+        projectCards.forEach(card=>{
+          const cat=card.getAttribute('data-category');
+          const matches=filter==='all' || cat===filter;
+          card.classList.remove('filter-enter');
+          card.style.animationDelay='';
+          if(matches){
+            card.classList.remove('is-filtered-out');
+            card.classList.add('visible');
+            if(!prefersReducedMotion){
+              void card.offsetWidth;
+              card.style.animationDelay=(visibleIndex * 50) + 'ms';
+              card.classList.add('filter-enter');
+            }
+            visibleIndex+=1;
+          } else {
+            card.classList.add('is-filtered-out');
+          }
+        });
+      });
+    });
+  }
+
+  // 7. Scroll Reveal & Staggered Cards / Chips / Social Buttons (run once)
   function staggerItems(container){
     if(!container) return;
     const cards=container.querySelectorAll('.stagger-card');
@@ -189,7 +266,6 @@ document.addEventListener('DOMContentLoaded',()=>{
   if(prefersReducedMotion){
     document.querySelectorAll('.reveal, .stagger-card, .chip-pop, .social-btn').forEach(el=>el.classList.add('visible'));
   } else {
-    // Animate hero chips and social buttons cleanly on load
     const heroSection=document.getElementById('home');
     setTimeout(()=>staggerItems(heroSection), 220);
 
@@ -205,7 +281,7 @@ document.addEventListener('DOMContentLoaded',()=>{
     document.querySelectorAll('.reveal').forEach(sec=>revealObserver.observe(sec));
   }
 
-  // 6. Contact form (Google Apps Script Web App)
+  // 8. Contact form (Google Apps Script Web App)
   (function () {
     var SCRIPT_URL = 'PASTE_WEB_APP_URL_HERE';
     var form = document.getElementById('contact-form');
@@ -238,9 +314,9 @@ document.addEventListener('DOMContentLoaded',()=>{
       btn.classList.add('is-sending');
       btn.textContent = 'Sending...';
       fetch(SCRIPT_URL, { method: 'POST', body: new URLSearchParams(new FormData(form)) })
-        .then(function (res) { return res.json(); })
-        .then(function (data) {
-          if (!data.success) throw new Error('failed');
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          if (!d.success) throw new Error('failed');
           form.hidden = true;
           thanks.hidden = false;
           form.reset();
@@ -265,7 +341,7 @@ document.addEventListener('DOMContentLoaded',()=>{
     });
   })();
 
-  // 7. Lightweight particle background (static subtle frame on phones & reduced motion for smooth scrolling)
+  // 9. Lightweight particle background (static subtle frame on phones & reduced motion)
   const canvas=document.getElementById('bg-canvas');
   if(canvas){
     const ctx=canvas.getContext('2d');
