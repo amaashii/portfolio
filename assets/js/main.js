@@ -22,6 +22,65 @@ document.addEventListener('DOMContentLoaded',()=>{
   const prefersReducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const isPhoneOrCoarse=window.matchMedia('(max-width: 767px), (pointer: coarse)').matches;
 
+  // 0. Light / Dark Theme Toggle (persists in localStorage with try/catch, defaults to system setting)
+  const themeToggle=document.getElementById('theme-toggle');
+  const themeColorMeta=document.querySelector('meta[name="theme-color"]');
+  const systemThemeMq=window.matchMedia('(prefers-color-scheme: light)');
+
+  function readSavedTheme(){
+    try {
+      const v=localStorage.getItem('portfolio-theme');
+      return (v === 'light' || v === 'dark') ? v : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function applyTheme(theme, persist){
+    const next=theme === 'light' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    if(themeColorMeta){
+      themeColorMeta.setAttribute('content', next === 'light' ? '#eef4ff' : '#071029');
+    }
+    if(themeToggle){
+      const isLight=next === 'light';
+      themeToggle.setAttribute('aria-pressed', String(isLight));
+      themeToggle.setAttribute('aria-label', isLight ? 'Switch to dark mode' : 'Switch to light mode');
+    }
+    if(persist){
+      try { localStorage.setItem('portfolio-theme', next); } catch (e) {}
+    }
+  }
+
+  applyTheme(document.documentElement.getAttribute('data-theme') || (systemThemeMq.matches ? 'light' : 'dark'), false);
+
+  if(themeToggle){
+    themeToggle.addEventListener('click',()=>{
+      const cur=document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+      applyTheme(cur === 'light' ? 'dark' : 'light', true);
+    });
+  }
+
+  const onSystemThemeChange=(e)=>{
+    if(!readSavedTheme()){
+      applyTheme(e.matches ? 'light' : 'dark', false);
+    }
+  };
+  if(systemThemeMq.addEventListener) systemThemeMq.addEventListener('change', onSystemThemeChange);
+  else if(systemThemeMq.addListener) systemThemeMq.addListener(onSystemThemeChange);
+
+  // 0b. Short (~1s) Initial Animated Loader (skipped with prefers-reduced-motion or non-home deep link)
+  const pageLoader=document.getElementById('page-loader');
+  let loaderActive=Boolean(
+    pageLoader &&
+    !prefersReducedMotion &&
+    !document.documentElement.classList.contains('skip-loader')
+  );
+
+  if(pageLoader && !loaderActive){
+    pageLoader.hidden=true;
+  }
+
   // 1. Hero Name Letter-by-Letter Rise Setup
   const heroNameEl=document.getElementById('hero-name');
   if(heroNameEl){
@@ -293,7 +352,7 @@ document.addEventListener('DOMContentLoaded',()=>{
 
       animatePageItems(nextPage);
 
-      if(nextRoute === 'home'){
+      if(nextRoute === 'home' && !loaderActive){
         startIntroTypewriter();
         runHomeCounters();
       }
@@ -689,6 +748,19 @@ document.addEventListener('DOMContentLoaded',()=>{
   // Initial route activation
   renderCarousel(false);
   showRoute(resolveRouteFromHash(), true);
+
+  // Dismiss short (~1s) loader and trigger Home hero reveal
+  if(loaderActive && pageLoader){
+    setTimeout(()=>{
+      loaderActive=false;
+      pageLoader.classList.add('is-done');
+      if(currentRoute === 'home'){
+        startIntroTypewriter();
+        runHomeCounters();
+      }
+      setTimeout(()=>{ pageLoader.hidden=true; }, 360);
+    }, 950);
+  }
 
   // 9. Contact form (Google Apps Script Web App)
   (function () {
