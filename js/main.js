@@ -3,31 +3,39 @@
 document.addEventListener('DOMContentLoaded', () => {
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // 1. Header Scroll State, Scroll Progress Bar & Back-to-Top (after 500px)
-  const header = document.querySelector('.site-header');
+  // 1. Header Height Sync, Scroll State, Progress Bar & Back-to-Top (after 500px)
+  const header = document.querySelector('header.site-header');
   const progressBar = document.getElementById('scroll-progress-bar');
   const backToTop = document.getElementById('back-to-top');
 
-  // 2. Navigation, Mobile Drawer (< 900px) & Sliding Active Underline
+  function syncHeaderHeight() {
+    const h = header ? header.offsetHeight : 62;
+    document.documentElement.style.setProperty('--header-h', `${h}px`);
+    return h;
+  }
+  syncHeaderHeight();
+
+  // 2. Button-Based Navigation, Mobile Drawer (< 900px) & Sliding Active Underline
   const hamburger = document.getElementById('hamburger');
   const navLinks = document.getElementById('nav-links');
   const navIndicator = document.getElementById('nav-indicator');
-  const navAnchors = Array.from(document.querySelectorAll('.nav-links a[href^="#"]'));
-  const sections = navAnchors
-    .map((a) => document.querySelector(a.getAttribute('href')))
+  const navButtons = Array.from(document.querySelectorAll('.nav-links .nav-btn[data-target]'));
+  const targetButtons = Array.from(document.querySelectorAll('button[data-target]'));
+  const sections = navButtons
+    .map((btn) => document.getElementById(btn.dataset.target))
     .filter(Boolean);
 
   let currentActiveId = 'home';
 
-  function moveNavIndicator(activeAnchor) {
-    if (!navIndicator || !navLinks || !activeAnchor) return;
+  function moveNavIndicator(activeBtn) {
+    if (!navIndicator || !navLinks || !activeBtn) return;
     if (window.innerWidth < 900) {
       navIndicator.style.opacity = '0';
       return;
     }
     const pad = 11;
-    const width = Math.max(16, activeAnchor.offsetWidth - pad * 2);
-    const left = activeAnchor.offsetLeft + pad;
+    const width = Math.max(16, activeBtn.offsetWidth - pad * 2);
+    const left = activeBtn.offsetLeft + pad;
     navIndicator.style.width = `${width}px`;
     navIndicator.style.transform = `translateX(${left}px)`;
     navIndicator.style.opacity = '1';
@@ -36,18 +44,18 @@ document.addEventListener('DOMContentLoaded', () => {
   function setActiveNav(id) {
     if (!id) return;
     currentActiveId = id;
-    let activeAnchor = null;
-    navAnchors.forEach((a) => {
-      const match = a.getAttribute('href') === `#${id}`;
-      a.classList.toggle('active', match);
+    let activeBtn = null;
+    navButtons.forEach((btn) => {
+      const match = btn.dataset.target === id;
+      btn.classList.toggle('active', match);
       if (match) {
-        a.setAttribute('aria-current', 'location');
-        activeAnchor = a;
+        btn.setAttribute('aria-current', 'true');
+        activeBtn = btn;
       } else {
-        a.removeAttribute('aria-current');
+        btn.removeAttribute('aria-current');
       }
     });
-    if (activeAnchor) moveNavIndicator(activeAnchor);
+    if (activeBtn) moveNavIndicator(activeBtn);
   }
 
   function setMenuOpen(open) {
@@ -57,17 +65,48 @@ document.addEventListener('DOMContentLoaded', () => {
     hamburger.textContent = open ? '✕' : '☰';
   }
 
+  function scrollToSection(targetId) {
+    if (!targetId) return;
+    const section = document.getElementById(targetId);
+    if (!section) return;
+
+    setMenuOpen(false);
+    setActiveNav(targetId);
+
+    // Keep address bar clean with no hash
+    if (window.location.hash) {
+      try {
+        history.replaceState(null, '', window.location.pathname + window.location.search);
+      } catch (e) {}
+    }
+
+    const behavior = prefersReducedMotion ? 'auto' : 'smooth';
+    if (targetId === 'home') {
+      window.scrollTo({ top: 0, behavior });
+    } else {
+      const headerHeight = syncHeaderHeight();
+      const targetTop = Math.max(
+        0,
+        Math.round(section.getBoundingClientRect().top + window.scrollY - headerHeight)
+      );
+      window.scrollTo({ top: targetTop, behavior });
+    }
+
+    const heading = section.querySelector('h1, h2');
+    if (heading && typeof heading.focus === 'function') {
+      heading.focus({ preventScroll: true });
+    }
+  }
+
+  targetButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      scrollToSection(btn.dataset.target);
+    });
+  });
+
   if (hamburger && navLinks) {
     hamburger.addEventListener('click', () => {
       setMenuOpen(!navLinks.classList.contains('is-open'));
-    });
-
-    navAnchors.forEach((a) => {
-      a.addEventListener('click', () => {
-        setMenuOpen(false);
-        const targetId = (a.getAttribute('href') || '').replace(/^#/, '');
-        if (targetId) setActiveNav(targetId);
-      });
     });
 
     document.addEventListener('click', (e) => {
@@ -86,42 +125,43 @@ document.addEventListener('DOMContentLoaded', () => {
     const desktopMq = window.matchMedia('(min-width: 900px)');
     const onMq = (e) => {
       if (e.matches) setMenuOpen(false);
+      syncHeaderHeight();
       setActiveNav(currentActiveId);
     };
     if (desktopMq.addEventListener) desktopMq.addEventListener('change', onMq);
   }
 
-  // Scroll-spy using IntersectionObserver + top/bottom boundary handling
+  // Scroll-spy: highlights the section covering the middle of the screen
+  function computeActiveSectionByScroll() {
+    const scrollY = window.scrollY || document.documentElement.scrollTop || 0;
+    if (scrollY < 40) return 'home';
+    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+    if (docHeight > 0 && scrollY >= docHeight - 20 && sections.length) {
+      return sections[sections.length - 1].id;
+    }
+    const probeLine = scrollY + window.innerHeight * 0.48;
+    let activeId = sections[0] ? sections[0].id : 'home';
+    for (const sec of sections) {
+      if (sec.offsetTop <= probeLine) {
+        activeId = sec.id;
+      } else {
+        break;
+      }
+    }
+    return activeId;
+  }
+
   if (sections.length && 'IntersectionObserver' in window) {
-    const visibleMap = new Map();
     const spyObserver = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
-          visibleMap.set(entry.target.id, entry.isIntersecting ? entry.intersectionRatio : 0);
-        });
-
-        if (window.scrollY < 60) {
-          setActiveNav('home');
-          return;
-        }
-        const atBottom =
-          window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 24;
-        if (atBottom) {
-          setActiveNav(sections[sections.length - 1].id);
-          return;
-        }
-
-        // Pick the section currently occupying the upper-middle band of the viewport
-        for (const sec of sections) {
-          if ((visibleMap.get(sec.id) || 0) > 0) {
-            setActiveNav(sec.id);
-            return;
+          if (entry.isIntersecting) {
+            setActiveNav(entry.target.id);
           }
-        }
+        });
       },
-      { rootMargin: '-22% 0px -58% 0px', threshold: [0, 0.1, 0.25] }
+      { rootMargin: '-45% 0px -50% 0px', threshold: 0 }
     );
-
     sections.forEach((sec) => spyObserver.observe(sec));
   }
 
@@ -134,26 +174,41 @@ document.addEventListener('DOMContentLoaded', () => {
     if (header) header.classList.toggle('is-scrolled', scrollY > 18);
     if (backToTop) backToTop.classList.toggle('is-visible', scrollY > 500);
 
-    // Keep top/bottom scroll-spy exact
-    if (scrollY < 60 && currentActiveId !== 'home') {
-      setActiveNav('home');
-    } else if (docHeight > 0 && scrollY >= docHeight - 20 && sections.length) {
-      const lastId = sections[sections.length - 1].id;
-      if (currentActiveId !== lastId) setActiveNav(lastId);
+    const activeId = computeActiveSectionByScroll();
+    if (activeId && activeId !== currentActiveId) {
+      setActiveNav(activeId);
     }
   }
 
   window.addEventListener('scroll', onScrollUpdate, { passive: true });
-  window.addEventListener('resize', () => setActiveNav(currentActiveId), { passive: true });
+  window.addEventListener('resize', () => {
+    syncHeaderHeight();
+    setActiveNav(currentActiveId);
+  }, { passive: true });
   onScrollUpdate();
   setActiveNav('home');
   if (document.fonts && document.fonts.ready) {
-    document.fonts.ready.then(() => setActiveNav(currentActiveId));
+    document.fonts.ready.then(() => {
+      syncHeaderHeight();
+      setActiveNav(currentActiveId);
+    });
+  }
+
+  // If opened via direct hash link (e.g. /#projects), align cleanly without double offset
+  const initialHash = (window.location.hash || '').replace(/^#/, '').toLowerCase().trim();
+  if (initialHash && initialHash !== 'home' && document.getElementById(initialHash)) {
+    requestAnimationFrame(() => {
+      const sec = document.getElementById(initialHash);
+      const headerHeight = syncHeaderHeight();
+      const targetTop = Math.max(0, Math.round(sec.getBoundingClientRect().top + window.scrollY - headerHeight));
+      window.scrollTo({ top: targetTop, behavior: 'auto' });
+      setActiveNav(initialHash);
+    });
   }
 
   if (backToTop) {
     backToTop.addEventListener('click', () => {
-      window.scrollTo({ top: 0, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
+      scrollToSection('home');
     });
   }
 
@@ -180,7 +235,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const allSections = Array.from(document.querySelectorAll('section.section'));
   if (allSections.length) {
-    revealSection(allSections[0]); // Reveal Home immediately
     if ('IntersectionObserver' in window && !prefersReducedMotion) {
       const revealObserver = new IntersectionObserver(
         (entries, obs) => {
@@ -195,68 +249,183 @@ document.addEventListener('DOMContentLoaded', () => {
       );
       allSections.slice(1).forEach((sec) => revealObserver.observe(sec));
     } else {
-      allSections.forEach(revealSection);
+      allSections.slice(1).forEach(revealSection);
     }
   }
 
-  // 4. Home Animations: Single-Run Typewriter, Role Cycler & Stat Counters
-  const typedEl = document.getElementById('typed-intro');
-  const cursorEl = document.getElementById('type-cursor');
-  if (typedEl) {
-    const sentence = 'Building modern web and mobile experiences with clean code and creative thinking.';
-    if (prefersReducedMotion) {
-      typedEl.textContent = sentence;
-      if (cursorEl) cursorEl.classList.add('is-done');
-    } else {
-      let i = 0;
-      const tick = () => {
-        i += 1;
-        typedEl.textContent = sentence.slice(0, i);
-        if (i < sentence.length) {
-          setTimeout(tick, 34);
-        } else if (cursorEl) {
-          setTimeout(() => cursorEl.classList.add('is-done'), 400);
-        }
-      };
-      setTimeout(tick, 240);
-    }
-  }
-
-  const roleEl = document.getElementById('hero-role');
-  if (roleEl && !prefersReducedMotion) {
-    const roles = ['Full-stack developer', 'Android developer', 'Business analyst intern'];
-    let roleIdx = 0;
-    setInterval(() => {
-      roleEl.classList.add('is-swapping');
-      setTimeout(() => {
-        roleIdx = (roleIdx + 1) % roles.length;
-        roleEl.textContent = roles[roleIdx];
-        roleEl.classList.remove('is-swapping');
-      }, 240);
-    }, 3000);
-  }
-
-  const counters = document.querySelectorAll('[data-counter]');
-  if (counters.length) {
-    counters.forEach((el) => {
-      const target = parseInt(el.getAttribute('data-counter'), 10) || 0;
-      const suffix = el.getAttribute('data-suffix') || '';
-      if (prefersReducedMotion || target <= 1) {
-        el.textContent = target + suffix;
-        return;
+  // 4. Home Hero Animations (started immediately if intro is skipped, or after intro closes)
+  const heroNameEl = document.getElementById('hero-name');
+  if (heroNameEl) {
+    const rawName = heroNameEl.textContent.trim();
+    heroNameEl.textContent = '';
+    let charIndex = 0;
+    rawName.split(' ').forEach((word) => {
+      const wordSpan = document.createElement('span');
+      wordSpan.className = 'name-word';
+      wordSpan.setAttribute('aria-hidden', 'true');
+      for (const ch of word) {
+        const chSpan = document.createElement('span');
+        chSpan.className = 'name-char';
+        chSpan.style.setProperty('--char-i', String(charIndex));
+        chSpan.textContent = ch;
+        wordSpan.appendChild(chSpan);
+        charIndex += 1;
       }
-      const duration = 850;
-      const start = performance.now();
-      const step = (now) => {
-        const p = Math.min(1, (now - start) / duration);
-        const eased = 1 - Math.pow(1 - p, 3);
-        el.textContent = Math.round(eased * target) + suffix;
-        if (p < 1) requestAnimationFrame(step);
-        else el.textContent = target + suffix;
-      };
-      el.textContent = '0' + suffix;
-      requestAnimationFrame(step);
+      heroNameEl.appendChild(wordSpan);
     });
+  }
+
+  let heroStarted = false;
+  function startHeroAnimations() {
+    if (heroStarted) return;
+    heroStarted = true;
+
+    if (allSections.length) revealSection(allSections[0]);
+    if (heroNameEl) heroNameEl.classList.add('is-animating');
+
+    const typedEl = document.getElementById('typed-intro');
+    const cursorEl = document.getElementById('type-cursor');
+    if (typedEl) {
+      const sentence = 'Building modern web and mobile experiences with clean code and creative thinking.';
+      if (prefersReducedMotion) {
+        typedEl.textContent = sentence;
+        if (cursorEl) cursorEl.classList.add('is-done');
+      } else {
+        let i = 0;
+        const tick = () => {
+          i += 1;
+          typedEl.textContent = sentence.slice(0, i);
+          if (i < sentence.length) {
+            setTimeout(tick, 34);
+          } else if (cursorEl) {
+            setTimeout(() => cursorEl.classList.add('is-done'), 400);
+          }
+        };
+        setTimeout(tick, 220);
+      }
+    }
+
+    const roleEl = document.getElementById('hero-role');
+    if (roleEl && !prefersReducedMotion) {
+      const roles = ['Full-stack developer', 'Android developer', 'Business analyst intern'];
+      let roleIdx = 0;
+      setInterval(() => {
+        roleEl.classList.add('is-swapping');
+        setTimeout(() => {
+          roleIdx = (roleIdx + 1) % roles.length;
+          roleEl.textContent = roles[roleIdx];
+          roleEl.classList.remove('is-swapping');
+        }, 240);
+      }, 3000);
+    }
+
+    const counters = document.querySelectorAll('[data-counter]');
+    if (counters.length) {
+      counters.forEach((el) => {
+        const target = parseInt(el.getAttribute('data-counter'), 10) || 0;
+        const suffix = el.getAttribute('data-suffix') || '';
+        if (prefersReducedMotion || target <= 1) {
+          el.textContent = target + suffix;
+          return;
+        }
+        const duration = 850;
+        const start = performance.now();
+        const step = (now) => {
+          const p = Math.min(1, (now - start) / duration);
+          const eased = 1 - Math.pow(1 - p, 3);
+          el.textContent = Math.round(eased * target) + suffix;
+          if (p < 1) requestAnimationFrame(step);
+          else el.textContent = target + suffix;
+        };
+        el.textContent = '0' + suffix;
+        requestAnimationFrame(step);
+      });
+    }
+  }
+
+  // 4b. Welcome Intro Overlay Controller (first visit per browser session on Home)
+  const introEl = document.getElementById('welcome-intro');
+  const introSkipBtn = document.getElementById('intro-skip');
+  const shouldShowIntro = Boolean(
+    introEl && document.documentElement.classList.contains('intro-active')
+  );
+
+  if (!shouldShowIntro) {
+    document.documentElement.classList.remove('intro-active');
+    if (introEl) {
+      introEl.classList.add('is-gone');
+      introEl.setAttribute('aria-hidden', 'true');
+    }
+    startHeroAnimations();
+  } else {
+    let introClosed = false;
+    let autoTimer = null;
+    let finishTimer = null;
+
+    try { sessionStorage.setItem('introSeen', '1'); } catch (e) {}
+
+    function onIntroKeydown(e) {
+      if (introClosed) return;
+      if (e.key === 'Enter' || e.key === 'Escape' || e.key === ' ') {
+        e.preventDefault();
+        closeIntro();
+      } else if (e.key === 'Tab' && introSkipBtn) {
+        e.preventDefault();
+        introSkipBtn.focus();
+      }
+    }
+
+    function finishIntro() {
+      if (finishTimer) {
+        clearTimeout(finishTimer);
+        finishTimer = null;
+      }
+      document.documentElement.classList.remove('intro-active');
+      document.documentElement.classList.add('intro-hidden');
+      introEl.classList.add('is-gone');
+      introEl.setAttribute('aria-hidden', 'true');
+      if (heroNameEl && typeof heroNameEl.focus === 'function') {
+        heroNameEl.focus({ preventScroll: true });
+      }
+      startHeroAnimations();
+    }
+
+    function closeIntro() {
+      if (introClosed) return;
+      introClosed = true;
+
+      if (autoTimer) {
+        clearTimeout(autoTimer);
+        autoTimer = null;
+      }
+      if (finishTimer) {
+        clearTimeout(finishTimer);
+        finishTimer = null;
+      }
+
+      document.removeEventListener('keydown', onIntroKeydown);
+      try { sessionStorage.setItem('introSeen', '1'); } catch (e) {}
+
+      // Always unlock scrolling as soon as intro closes
+      document.documentElement.classList.remove('intro-active');
+
+      if (prefersReducedMotion) {
+        finishIntro();
+      } else {
+        introEl.classList.add('is-closing');
+        finishTimer = setTimeout(finishIntro, 700);
+      }
+    }
+
+    document.addEventListener('keydown', onIntroKeydown);
+    if (introSkipBtn) {
+      introSkipBtn.addEventListener('click', closeIntro);
+      introSkipBtn.focus();
+    }
+
+    const autoDuration = prefersReducedMotion ? 2000 : 3500;
+    introEl.classList.add('is-running');
+    autoTimer = setTimeout(closeIntro, autoDuration);
   }
 
   // 5. Projects Filters (All / Web / Android) & Accessible Lightbox
@@ -275,6 +444,25 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
+  function syncProjectGridSpans() {
+    projectCards.forEach((c) => {
+      c.classList.remove('span-tab-full', 'span-desk-half', 'span-desk-full');
+    });
+    const visible = projectCards.filter((c) => !c.classList.contains('is-filtered-out'));
+    const len = visible.length;
+    if (!len) return;
+    if (len % 2 === 1) {
+      visible[len - 1].classList.add('span-tab-full');
+    }
+    if (len % 3 === 1) {
+      visible[len - 1].classList.add('span-desk-full');
+    } else if (len % 3 === 2) {
+      visible[len - 2].classList.add('span-desk-half');
+      visible[len - 1].classList.add('span-desk-half');
+    }
+  }
+  syncProjectGridSpans();
+
   filterBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
       const filter = btn.getAttribute('data-filter') || 'all';
@@ -291,6 +479,7 @@ document.addEventListener('DOMContentLoaded', () => {
         card.classList.toggle('is-filtered-out', !match);
         if (match) card.classList.add('is-shown');
       });
+      syncProjectGridSpans();
     });
   });
 

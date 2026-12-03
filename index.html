@@ -21,36 +21,68 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <script>
+      (function () {
+        var root = document.documentElement;
+        var hash = (window.location.hash || '').toLowerCase().trim();
+        var seen = false;
+        try { seen = sessionStorage.getItem('introSeen') === '1'; } catch (e) { seen = false; }
+        if (seen || (hash && hash !== '#home')) {
+          root.classList.add('intro-hidden');
+        } else {
+          root.classList.add('intro-active');
+        }
+      })();
+    </script>
     <link rel="stylesheet" href="css/style.css" />
   </head>
   <body>
-    <a class="skip-link" href="#home">Skip to content</a>
+    <!-- Welcome Intro Overlay (first visit per browser session on Home) -->
+    <div id="welcome-intro" class="welcome-intro" role="dialog" aria-modal="true" aria-label="Welcome">
+      <div class="intro-glows" aria-hidden="true">
+        <span class="intro-glow intro-glow-1"></span>
+        <span class="intro-glow intro-glow-2"></span>
+      </div>
+      <div class="intro-inner">
+        <p class="intro-hello intro-word" style="--w:0">Hello,</p>
+        <p class="intro-headline">
+          <span class="intro-word" style="--w:1">Welcome</span>
+          <span class="intro-word" style="--w:2">to</span>
+          <span class="intro-word" style="--w:3">Amanda's</span>
+          <span class="intro-word" style="--w:4">Portfolio</span>
+        </p>
+        <span class="intro-line" aria-hidden="true"></span>
+        <p class="intro-sub">BSc (Hons) Information Technology Undergraduate</p>
+      </div>
+      <button type="button" id="intro-skip" class="intro-skip" aria-label="Skip intro">
+        <span>Skip</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+      </button>
+      <div class="intro-progress" aria-hidden="true">
+        <div id="intro-progress-bar" class="intro-progress-bar"></div>
+      </div>
+    </div>
+
+    <button type="button" class="skip-link" data-target="home">Skip to content</button>
 
     <!-- Thin top scroll-progress bar -->
     <div class="scroll-progress" aria-hidden="true">
       <div class="scroll-progress-bar" id="scroll-progress-bar"></div>
     </div>
 
-    <!-- Soft floating gradient blobs (reduced on phones) -->
-    <div class="bg-blobs" aria-hidden="true">
-      <span class="blob blob-1"></span>
-      <span class="blob blob-2"></span>
-      <span class="blob blob-3"></span>
-    </div>
-
     <!-- Sticky Navigation Bar -->
     <header class="site-header">
       <nav class="nav container" aria-label="Main navigation">
-        <a class="brand" href="#home">Amanda Shiromani</a>
+        <button type="button" class="brand" data-target="home">Amanda Shiromani</button>
         <ul class="nav-links" id="nav-links">
-          <li><a href="#home" class="active" aria-current="location">Home</a></li>
-          <li><a href="#about">About</a></li>
-          <li><a href="#experience">Experience</a></li>
-          <li><a href="#education">Education</a></li>
-          <li><a href="#projects">Projects</a></li>
-          <li><a href="#skills">Skills</a></li>
-          <li><a href="#certifications">Certifications</a></li>
-          <li><a href="#contact">Contact</a></li>
+          <li><button type="button" class="nav-btn active" data-target="home" aria-current="true">Home</button></li>
+          <li><button type="button" class="nav-btn" data-target="about">About</button></li>
+          <li><button type="button" class="nav-btn" data-target="experience">Experience</button></li>
+          <li><button type="button" class="nav-btn" data-target="education">Education</button></li>
+          <li><button type="button" class="nav-btn" data-target="projects">Projects</button></li>
+          <li><button type="button" class="nav-btn" data-target="skills">Skills</button></li>
+          <li><button type="button" class="nav-btn" data-target="certifications">Certifications</button></li>
+          <li><button type="button" class="nav-btn" data-target="contact">Contact</button></li>
           <li class="nav-indicator" id="nav-indicator" aria-hidden="true"></li>
         </ul>
         <button class="hamburger" id="hamburger" type="button" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="nav-links">☰</button>
@@ -84,7 +116,7 @@
 
             <div class="hero-copy">
               <p class="hero-greeting reveal">Hi, I'm</p>
-              <h1 class="hero-name reveal">AMANDA SHIROMANI</h1>
+              <h1 class="hero-name reveal" id="hero-name" tabindex="-1" aria-label="Amanda Shiromani">AMANDA SHIROMANI</h1>
               <p class="hero-degree reveal">BSc (Hons) Information Technology Undergraduate</p>
               <p class="hero-role reveal" id="hero-role">Full-stack developer</p>
               <p class="hero-lead reveal" aria-label="Building modern web and mobile experiences with clean code and creative thinking.">
@@ -93,8 +125,8 @@
               </p>
 
               <div class="hero-actions reveal">
-                <a class="btn btn-primary" href="#projects">View My Projects</a>
-                <a class="btn btn-outline" href="#contact">Contact Me</a>
+                <button type="button" class="btn btn-primary" data-target="projects">View My Projects</button>
+                <button type="button" class="btn btn-outline" data-target="contact">Contact Me</button>
               </div>
 
               <div class="social-row reveal" aria-label="Social links">
@@ -146,7 +178,7 @@
         <div class="container">
           <div class="section-head reveal">
             <p class="section-label">01 / About</p>
-            <h2 class="section-title">About Me</h2>
+            <h2 class="section-title" tabindex="-1">About Me</h2>
           </div>
 
           <div class="about-grid">
@@ -192,7 +224,7 @@
         <div class="container">
           <div class="section-head reveal">
             <p class="section-label">02 / Experience</p>
-            <h2 class="section-title">Experience</h2>
+            <h2 class="section-title" tabindex="-1">Experience</h2>
           </div>
 
           <div class="timeline">
@@ -260,7 +292,7 @@
         <div class="container">
           <div class="section-head reveal">
             <p class="section-label">03 / Education</p>
-            <h2 class="section-title">Education</h2>
+            <h2 class="section-title" tabindex="-1">Education</h2>
           </div>
 
           <div class="timeline">
@@ -301,7 +333,7 @@
           <div class="projects-head-row">
             <div class="section-head reveal">
               <p class="section-label">04 / Projects</p>
-              <h2 class="section-title">Projects</h2>
+              <h2 class="section-title" tabindex="-1">Projects</h2>
             </div>
             <div class="filter-group reveal" role="group" aria-label="Filter projects by platform">
               <button class="filter-btn active" type="button" data-filter="all" aria-pressed="true">All</button>
@@ -506,7 +538,7 @@
         <div class="container">
           <div class="section-head reveal">
             <p class="section-label">05 / Skills</p>
-            <h2 class="section-title">Skills</h2>
+            <h2 class="section-title" tabindex="-1">Skills</h2>
           </div>
 
           <div class="skills-grid">
@@ -588,7 +620,7 @@
         <div class="container">
           <div class="section-head reveal">
             <p class="section-label">06 / Certifications</p>
-            <h2 class="section-title">Certifications</h2>
+            <h2 class="section-title" tabindex="-1">Certifications</h2>
           </div>
 
           <div class="cert-grid">
@@ -650,7 +682,7 @@
         <div class="container">
           <div class="section-head reveal">
             <p class="section-label">07 / Contact</p>
-            <h2 class="section-title">Let's work together</h2>
+            <h2 class="section-title" tabindex="-1">Let's work together</h2>
           </div>
           <p class="contact-intro justify-text reveal">I am currently looking for internship and junior developer roles in full-stack, mobile, or cloud work. Have an opportunity or project idea? Send me a message below.</p>
 
