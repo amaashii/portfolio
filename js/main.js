@@ -1,11 +1,54 @@
-// Multi-page portfolio scripts (built from scratch — no hash routing, no scroll locks)
+// Single-page portfolio scripts: scroll-spy, sliding nav underline, progress bar,
+// scroll-triggered reveals, Home typewriter/counters, Projects filter/lightbox, Contact form.
 document.addEventListener('DOMContentLoaded', () => {
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // 1. Mobile Hamburger Menu (< 900px: closes on link tap, outside tap, Escape)
+  // 1. Header Scroll State, Scroll Progress Bar & Back-to-Top (after 500px)
   const header = document.querySelector('.site-header');
+  const progressBar = document.getElementById('scroll-progress-bar');
+  const backToTop = document.getElementById('back-to-top');
+
+  // 2. Navigation, Mobile Drawer (< 900px) & Sliding Active Underline
   const hamburger = document.getElementById('hamburger');
   const navLinks = document.getElementById('nav-links');
+  const navIndicator = document.getElementById('nav-indicator');
+  const navAnchors = Array.from(document.querySelectorAll('.nav-links a[href^="#"]'));
+  const sections = navAnchors
+    .map((a) => document.querySelector(a.getAttribute('href')))
+    .filter(Boolean);
+
+  let currentActiveId = 'home';
+
+  function moveNavIndicator(activeAnchor) {
+    if (!navIndicator || !navLinks || !activeAnchor) return;
+    if (window.innerWidth < 900) {
+      navIndicator.style.opacity = '0';
+      return;
+    }
+    const pad = 11;
+    const width = Math.max(16, activeAnchor.offsetWidth - pad * 2);
+    const left = activeAnchor.offsetLeft + pad;
+    navIndicator.style.width = `${width}px`;
+    navIndicator.style.transform = `translateX(${left}px)`;
+    navIndicator.style.opacity = '1';
+  }
+
+  function setActiveNav(id) {
+    if (!id) return;
+    currentActiveId = id;
+    let activeAnchor = null;
+    navAnchors.forEach((a) => {
+      const match = a.getAttribute('href') === `#${id}`;
+      a.classList.toggle('active', match);
+      if (match) {
+        a.setAttribute('aria-current', 'location');
+        activeAnchor = a;
+      } else {
+        a.removeAttribute('aria-current');
+      }
+    });
+    if (activeAnchor) moveNavIndicator(activeAnchor);
+  }
 
   function setMenuOpen(open) {
     if (!hamburger || !navLinks) return;
@@ -19,8 +62,12 @@ document.addEventListener('DOMContentLoaded', () => {
       setMenuOpen(!navLinks.classList.contains('is-open'));
     });
 
-    navLinks.querySelectorAll('a').forEach((link) => {
-      link.addEventListener('click', () => setMenuOpen(false));
+    navAnchors.forEach((a) => {
+      a.addEventListener('click', () => {
+        setMenuOpen(false);
+        const targetId = (a.getAttribute('href') || '').replace(/^#/, '');
+        if (targetId) setActiveNav(targetId);
+      });
     });
 
     document.addEventListener('click', (e) => {
@@ -37,23 +84,122 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     const desktopMq = window.matchMedia('(min-width: 900px)');
-    const onResize = (e) => { if (e.matches) setMenuOpen(false); };
-    if (desktopMq.addEventListener) desktopMq.addEventListener('change', onResize);
+    const onMq = (e) => {
+      if (e.matches) setMenuOpen(false);
+      setActiveNav(currentActiveId);
+    };
+    if (desktopMq.addEventListener) desktopMq.addEventListener('change', onMq);
   }
 
-  // 2. Staggered Page Content Reveal on Load (80ms per item)
-  const staggerItems = document.querySelectorAll('.stagger');
-  if (prefersReducedMotion) {
-    staggerItems.forEach((el) => el.classList.add('is-shown'));
-  } else {
-    requestAnimationFrame(() => {
-      staggerItems.forEach((el, index) => {
-        setTimeout(() => el.classList.add('is-shown'), 40 + Math.min(index, 10) * 80);
-      });
+  // Scroll-spy using IntersectionObserver + top/bottom boundary handling
+  if (sections.length && 'IntersectionObserver' in window) {
+    const visibleMap = new Map();
+    const spyObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          visibleMap.set(entry.target.id, entry.isIntersecting ? entry.intersectionRatio : 0);
+        });
+
+        if (window.scrollY < 60) {
+          setActiveNav('home');
+          return;
+        }
+        const atBottom =
+          window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 24;
+        if (atBottom) {
+          setActiveNav(sections[sections.length - 1].id);
+          return;
+        }
+
+        // Pick the section currently occupying the upper-middle band of the viewport
+        for (const sec of sections) {
+          if ((visibleMap.get(sec.id) || 0) > 0) {
+            setActiveNav(sec.id);
+            return;
+          }
+        }
+      },
+      { rootMargin: '-22% 0px -58% 0px', threshold: [0, 0.1, 0.25] }
+    );
+
+    sections.forEach((sec) => spyObserver.observe(sec));
+  }
+
+  function onScrollUpdate() {
+    const scrollY = window.scrollY || document.documentElement.scrollTop || 0;
+    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+    const pct = docHeight > 0 ? Math.min(100, Math.max(0, (scrollY / docHeight) * 100)) : 0;
+
+    if (progressBar) progressBar.style.width = `${pct}%`;
+    if (header) header.classList.toggle('is-scrolled', scrollY > 18);
+    if (backToTop) backToTop.classList.toggle('is-visible', scrollY > 500);
+
+    // Keep top/bottom scroll-spy exact
+    if (scrollY < 60 && currentActiveId !== 'home') {
+      setActiveNav('home');
+    } else if (docHeight > 0 && scrollY >= docHeight - 20 && sections.length) {
+      const lastId = sections[sections.length - 1].id;
+      if (currentActiveId !== lastId) setActiveNav(lastId);
+    }
+  }
+
+  window.addEventListener('scroll', onScrollUpdate, { passive: true });
+  window.addEventListener('resize', () => setActiveNav(currentActiveId), { passive: true });
+  onScrollUpdate();
+  setActiveNav('home');
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(() => setActiveNav(currentActiveId));
+  }
+
+  if (backToTop) {
+    backToTop.addEventListener('click', () => {
+      window.scrollTo({ top: 0, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
     });
   }
 
-  // 3. Home Page: Single-Run Typewriter, Role Line & Stats Counters
+  // 3. Scroll-Triggered Section Reveals (once per section, 80ms stagger)
+  function revealSection(sec) {
+    if (!sec || sec.classList.contains('is-visible')) return;
+    sec.classList.add('is-visible');
+    const items = sec.querySelectorAll('.reveal');
+    const tags = sec.querySelectorAll('.tag-pop');
+
+    if (prefersReducedMotion) {
+      items.forEach((el) => el.classList.add('is-shown'));
+      tags.forEach((el) => el.classList.add('is-shown'));
+      return;
+    }
+
+    items.forEach((el, idx) => {
+      setTimeout(() => el.classList.add('is-shown'), Math.min(idx, 10) * 80);
+    });
+    tags.forEach((el, idx) => {
+      setTimeout(() => el.classList.add('is-shown'), 120 + Math.min(idx, 16) * 35);
+    });
+  }
+
+  const allSections = Array.from(document.querySelectorAll('section.section'));
+  if (allSections.length) {
+    revealSection(allSections[0]); // Reveal Home immediately
+    if ('IntersectionObserver' in window && !prefersReducedMotion) {
+      const revealObserver = new IntersectionObserver(
+        (entries, obs) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              revealSection(entry.target);
+              obs.unobserve(entry.target);
+            }
+          });
+        },
+        { rootMargin: '0px 0px -8% 0px', threshold: 0.05 }
+      );
+      allSections.slice(1).forEach((sec) => revealObserver.observe(sec));
+    } else {
+      allSections.forEach(revealSection);
+    }
+  }
+
+  // 4. Home Animations: Single-Run Typewriter, Role Cycler & Stat Counters
   const typedEl = document.getElementById('typed-intro');
   const cursorEl = document.getElementById('type-cursor');
   if (typedEl) {
@@ -63,22 +209,22 @@ document.addEventListener('DOMContentLoaded', () => {
       if (cursorEl) cursorEl.classList.add('is-done');
     } else {
       let i = 0;
-      const typeNext = () => {
+      const tick = () => {
         i += 1;
         typedEl.textContent = sentence.slice(0, i);
         if (i < sentence.length) {
-          setTimeout(typeNext, 34);
+          setTimeout(tick, 34);
         } else if (cursorEl) {
           setTimeout(() => cursorEl.classList.add('is-done'), 400);
         }
       };
-      setTimeout(typeNext, 260);
+      setTimeout(tick, 240);
     }
   }
 
   const roleEl = document.getElementById('hero-role');
   if (roleEl && !prefersReducedMotion) {
-    const roles = ['Full-Stack Developer', 'MERN Stack Engineer', 'Android Developer', 'Software Builder'];
+    const roles = ['Full-stack developer', 'Android developer', 'Business analyst intern'];
     let roleIdx = 0;
     setInterval(() => {
       roleEl.classList.add('is-swapping');
@@ -86,8 +232,8 @@ document.addEventListener('DOMContentLoaded', () => {
         roleIdx = (roleIdx + 1) % roles.length;
         roleEl.textContent = roles[roleIdx];
         roleEl.classList.remove('is-swapping');
-      }, 250);
-    }, 3200);
+      }, 240);
+    }, 3000);
   }
 
   const counters = document.querySelectorAll('[data-counter]');
@@ -102,10 +248,10 @@ document.addEventListener('DOMContentLoaded', () => {
       const duration = 850;
       const start = performance.now();
       const step = (now) => {
-        const progress = Math.min(1, (now - start) / duration);
-        const eased = 1 - Math.pow(1 - progress, 3);
+        const p = Math.min(1, (now - start) / duration);
+        const eased = 1 - Math.pow(1 - p, 3);
         el.textContent = Math.round(eased * target) + suffix;
-        if (progress < 1) requestAnimationFrame(step);
+        if (p < 1) requestAnimationFrame(step);
         else el.textContent = target + suffix;
       };
       el.textContent = '0' + suffix;
@@ -113,20 +259,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // 4. Back-to-Top Button (appears after 400px scroll)
-  const backToTop = document.getElementById('back-to-top');
-  if (backToTop) {
-    const syncBackToTop = () => {
-      backToTop.classList.toggle('is-visible', window.scrollY > 400);
-    };
-    window.addEventListener('scroll', syncBackToTop, { passive: true });
-    syncBackToTop();
-    backToTop.addEventListener('click', () => {
-      window.scrollTo({ top: 0, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
-    });
-  }
-
-  // 5. Projects Page: Filters (All / Web / Android) & Accessible Lightbox
+  // 5. Projects Filters (All / Web / Android) & Accessible Lightbox
   const projectsGrid = document.getElementById('projects-grid');
   const featuredCard = document.querySelector('.featured-card');
   const filterBtns = document.querySelectorAll('.filter-btn');
@@ -274,7 +407,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  // 6. Contact Page: Google Apps Script Form
+  // 6. Contact Form (Google Apps Script Web App via js/config.js)
   const form = document.getElementById('contact-form');
   if (form) {
     const config = window.SITE_CONFIG || {};

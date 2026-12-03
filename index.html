@@ -4,12 +4,18 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Amanda Shiromani | Full-Stack &amp; Mobile Developer</title>
-    <meta name="description" content="Amanda Shiromani — BSc (Hons) Information Technology undergraduate at SLIIT building full-stack web and native Android applications." />
+    <meta name="description" content="Amanda Shiromani — BSc (Hons) Information Technology undergraduate at SLIIT building full-stack web and native Android applications with MERN, Java, and Kotlin." />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="Amanda Shiromani | Full-Stack &amp; Mobile Developer" />
     <meta property="og:description" content="Building modern web and mobile experiences with clean code and creative thinking." />
     <meta property="og:image" content="images/og.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Amanda Shiromani — Full-Stack and Mobile Developer portfolio preview" />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Amanda Shiromani | Full-Stack &amp; Mobile Developer" />
+    <meta name="twitter:description" content="Building modern web and mobile experiences with clean code and creative thinking." />
+    <meta name="twitter:image" content="images/og.jpg" />
     <meta name="theme-color" content="#070B1A" />
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2322D3EE'/%3E%3Cstop offset='100%25' stop-color='%238B5CF6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='%23070B1A'/%3E%3Crect x='3' y='3' width='58' height='58' rx='13' fill='none' stroke='url(%23g)' stroke-width='3'/%3E%3Ctext x='32' y='41' text-anchor='middle' font-family='Inter,Arial,sans-serif' font-weight='800' font-size='26' fill='url(%23g)'%3EAS%3C/text%3E%3C/svg%3E" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -18,30 +24,45 @@
     <link rel="stylesheet" href="css/style.css" />
   </head>
   <body>
-    <a class="skip-link" href="#main-content">Skip to content</a>
+    <a class="skip-link" href="#home">Skip to content</a>
 
+    <!-- Thin top scroll-progress bar -->
+    <div class="scroll-progress" aria-hidden="true">
+      <div class="scroll-progress-bar" id="scroll-progress-bar"></div>
+    </div>
+
+    <!-- Soft floating gradient blobs (reduced on phones) -->
+    <div class="bg-blobs" aria-hidden="true">
+      <span class="blob blob-1"></span>
+      <span class="blob blob-2"></span>
+      <span class="blob blob-3"></span>
+    </div>
+
+    <!-- Sticky Navigation Bar -->
     <header class="site-header">
       <nav class="nav container" aria-label="Main navigation">
-        <a class="brand" href="index.html">Amanda Shiromani</a>
+        <a class="brand" href="#home">Amanda Shiromani</a>
         <ul class="nav-links" id="nav-links">
-          <li><a href="index.html" class="active" aria-current="page">Home</a></li>
-          <li><a href="about.html">About</a></li>
-          <li><a href="experience.html">Experience</a></li>
-          <li><a href="education.html">Education</a></li>
-          <li><a href="projects.html">Projects</a></li>
-          <li><a href="skills.html">Skills</a></li>
-          <li><a href="certifications.html">Certifications</a></li>
-          <li><a href="contact.html">Contact</a></li>
+          <li><a href="#home" class="active" aria-current="location">Home</a></li>
+          <li><a href="#about">About</a></li>
+          <li><a href="#experience">Experience</a></li>
+          <li><a href="#education">Education</a></li>
+          <li><a href="#projects">Projects</a></li>
+          <li><a href="#skills">Skills</a></li>
+          <li><a href="#certifications">Certifications</a></li>
+          <li><a href="#contact">Contact</a></li>
+          <li class="nav-indicator" id="nav-indicator" aria-hidden="true"></li>
         </ul>
         <button class="hamburger" id="hamburger" type="button" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="nav-links">☰</button>
       </nav>
     </header>
 
-    <main id="main-content" class="site-main">
-      <section class="page">
-        <div class="page-body container">
+    <main id="main-content">
+      <!-- 1. HOME -->
+      <section id="home" class="section hero-section">
+        <div class="container">
           <div class="hero-grid">
-            <div class="hero-visual stagger">
+            <div class="hero-visual reveal">
               <div class="avatar-stage">
                 <div class="avatar-orbit" aria-hidden="true">
                   <span class="orbit-charm charm-sparkle">
@@ -62,21 +83,21 @@
             </div>
 
             <div class="hero-copy">
-              <p class="hero-greeting stagger">Hi, I'm</p>
-              <h1 class="hero-name stagger">AMANDA SHIROMANI</h1>
-              <p class="hero-degree stagger">BSc (Hons) Information Technology Undergraduate</p>
-              <p class="hero-role stagger" id="hero-role">Full-Stack Developer</p>
-              <p class="hero-lead stagger" aria-label="Building modern web and mobile experiences with clean code and creative thinking.">
+              <p class="hero-greeting reveal">Hi, I'm</p>
+              <h1 class="hero-name reveal">AMANDA SHIROMANI</h1>
+              <p class="hero-degree reveal">BSc (Hons) Information Technology Undergraduate</p>
+              <p class="hero-role reveal" id="hero-role">Full-stack developer</p>
+              <p class="hero-lead reveal" aria-label="Building modern web and mobile experiences with clean code and creative thinking.">
                 <span class="lead-ghost" aria-hidden="true">Building modern web and mobile experiences with clean code and creative thinking.</span>
                 <span class="lead-live" aria-hidden="true"><span id="typed-intro"></span><span class="type-cursor" id="type-cursor"></span></span>
               </p>
 
-              <div class="hero-actions stagger">
-                <a class="btn btn-primary" href="projects.html">View My Projects</a>
-                <a class="btn btn-outline" href="contact.html">Contact Me</a>
+              <div class="hero-actions reveal">
+                <a class="btn btn-primary" href="#projects">View My Projects</a>
+                <a class="btn btn-outline" href="#contact">Contact Me</a>
               </div>
 
-              <div class="social-row stagger" aria-label="Social links">
+              <div class="social-row reveal" aria-label="Social links">
                 <a class="social-btn" href="https://github.com/amaashii" target="_blank" rel="noopener" aria-label="GitHub">
                   <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2z"/></svg>
                 </a>
@@ -88,53 +109,599 @@
                 </a>
               </div>
 
-              <div class="tag-list stagger" aria-label="Key technologies">
-                <span class="tag">React</span>
-                <span class="tag">Node.js</span>
-                <span class="tag">MongoDB</span>
-                <span class="tag">Java</span>
-                <span class="tag">Kotlin</span>
-                <span class="tag">Python</span>
+              <div class="tag-list" aria-label="Core technologies">
+                <span class="tag tag-pop">React</span>
+                <span class="tag tag-pop">Node.js</span>
+                <span class="tag tag-pop">MongoDB</span>
+                <span class="tag tag-pop">Java</span>
+                <span class="tag tag-pop">Kotlin</span>
+                <span class="tag tag-pop">Python</span>
               </div>
             </div>
           </div>
 
           <div class="stats-grid" aria-label="Portfolio highlights">
-            <div class="card stat-card stagger">
+            <div class="card stat-card reveal">
               <span class="stat-value gradient-text" data-counter="7" data-suffix="+">7+</span>
               <span class="stat-label">Projects</span>
             </div>
-            <div class="card stat-card stagger">
+            <div class="card stat-card reveal">
               <span class="stat-value gradient-text" data-counter="1" data-suffix="">1</span>
               <span class="stat-label">Research project</span>
             </div>
-            <div class="card stat-card stagger">
+            <div class="card stat-card reveal">
               <span class="stat-value gradient-text" data-counter="6" data-suffix="">6</span>
               <span class="stat-label">Months internship</span>
             </div>
-            <div class="card stat-card stagger">
+            <div class="card stat-card reveal">
               <span class="stat-value gradient-text" data-counter="2" data-suffix="+">2+</span>
               <span class="stat-label">Years at SLIIT</span>
             </div>
-            <div class="card stat-card stagger">
-              <span class="stat-value gradient-text" data-counter="8" data-suffix="+">8+</span>
-              <span class="stat-label">Technologies</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. ABOUT -->
+      <section id="about" class="section section-alt">
+        <div class="container">
+          <div class="section-head reveal">
+            <p class="section-label">01 / About</p>
+            <h2 class="section-title">About Me</h2>
+          </div>
+
+          <div class="about-grid">
+            <div class="about-photo-wrap reveal">
+              <div class="about-avatar avatar-ring">
+                <img src="images/amanda.jpg" alt="Amanda Shiromani" width="576" height="576" loading="lazy" onerror="this.hidden=true;this.nextElementSibling.classList.add('is-visible');" />
+                <div class="avatar-fallback" aria-label="Amanda Shiromani">AS</div>
+              </div>
+            </div>
+
+            <div class="about-content">
+              <p class="justify-text reveal">I am an Information Technology undergraduate at SLIIT with a strong interest in full-stack development, mobile application design, and cloud technologies.</p>
+              <p class="justify-text reveal">I build end-to-end web and mobile applications with the MERN stack, Java, and Kotlin, and gained industry experience as a Business Analyst Intern at the Bank of Ceylon. I am actively looking for internship and junior developer roles where I can contribute to practical, user-focused software.</p>
+
+              <div class="facts-grid">
+                <div class="card fact-card reveal">
+                  <span class="fact-label">Location</span>
+                  <strong>Malabe, Colombo</strong>
+                </div>
+                <div class="card fact-card reveal">
+                  <span class="fact-label">Education</span>
+                  <strong>BSc (Hons) in Information Technology at SLIIT</strong>
+                </div>
+                <div class="card fact-card reveal">
+                  <span class="fact-label">Focus</span>
+                  <strong>Full-stack and Android</strong>
+                </div>
+              </div>
+
+              <div class="about-cta reveal">
+                <a class="btn btn-primary" href="files/Amanda_Shiromani_CV.pdf" download="Amanda_Shiromani_CV.pdf" aria-label="Download Amanda Shiromani's CV (PDF)">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                  <span>Download CV</span>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. EXPERIENCE -->
+      <section id="experience" class="section">
+        <div class="container">
+          <div class="section-head reveal">
+            <p class="section-label">02 / Experience</p>
+            <h2 class="section-title">Experience</h2>
+          </div>
+
+          <div class="timeline">
+            <div class="timeline-item">
+              <span class="timeline-dot" aria-hidden="true"></span>
+              <article class="card reveal">
+                <div class="exp-split">
+                  <div>
+                    <div class="exp-top">
+                      <div>
+                        <h3>Business Analyst Intern</h3>
+                        <p class="exp-org">Bank of Ceylon Head Office — Document Management and Workflow Automation Unit</p>
+                      </div>
+                      <span class="date-pill">Jan 2026 – Jul 2026</span>
+                    </div>
+                    <ul class="exp-bullets">
+                      <li class="justify-text">Gained hands-on business analysis experience in a live banking environment.</li>
+                      <li class="justify-text">Analysed departmental documentation and system workflows to support process efficiency.</li>
+                      <li class="justify-text">Took part in User Acceptance Testing to find issues and confirm the system met business requirements.</li>
+                    </ul>
+                  </div>
+
+                  <div>
+                    <h4 class="exp-subhead">Projects I worked on</h4>
+                    <div class="exp-pills">
+                      <div class="exp-pill reveal">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+                        <span>VKYC (Video Know Your Customer)</span>
+                      </div>
+                      <div class="exp-pill reveal">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+                        <span>IPG Prime Screen Design</span>
+                      </div>
+                      <div class="exp-pill reveal">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
+                        <span>Sustainability Project</span>
+                      </div>
+                      <div class="exp-pill reveal">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/></svg>
+                        <span>Document Scanning System</span>
+                      </div>
+                      <div class="exp-pill reveal">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                        <span>Area Manager Score Card</span>
+                      </div>
+                      <div class="exp-pill reveal">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+                        <span>TOD Bulk Approval</span>
+                      </div>
+                      <div class="exp-pill reveal">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                        <span>CASA Minor Product Addition (UAT)</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </article>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. EDUCATION -->
+      <section id="education" class="section section-alt">
+        <div class="container">
+          <div class="section-head reveal">
+            <p class="section-label">03 / Education</p>
+            <h2 class="section-title">Education</h2>
+          </div>
+
+          <div class="timeline">
+            <div class="edu-timeline">
+              <div class="timeline-item">
+                <span class="timeline-dot" aria-hidden="true"></span>
+                <article class="card edu-card reveal">
+                  <div class="edu-meta">
+                    <span class="edu-badge">Undergraduate Degree</span>
+                    <span class="date-pill">Feb 2023 – Present</span>
+                  </div>
+                  <h3>BSc (Hons) in Information Technology</h3>
+                  <p class="edu-school">Sri Lanka Institute of Information Technology (SLIIT) · Malabe</p>
+                  <p class="justify-text">Pursuing an honours degree in Information Technology with hands-on coursework spanning full-stack web engineering, native Android development, databases, software architecture, and user-centred design.</p>
+                </article>
+              </div>
+
+              <div class="timeline-item">
+                <span class="timeline-dot" aria-hidden="true"></span>
+                <article class="card edu-card reveal">
+                  <div class="edu-meta">
+                    <span class="edu-badge">Secondary Education</span>
+                    <span class="date-pill">2020</span>
+                  </div>
+                  <h3>G.C.E. Advanced Level, Technology stream</h3>
+                  <p class="edu-school">Ananda Maitreya Central College, Balangoda</p>
+                  <p class="justify-text">Completed G.C.E. Advanced Level studies in the Technology stream, building a strong analytical foundation for engineering and software development.</p>
+                </article>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. PROJECTS -->
+      <section id="projects" class="section">
+        <div class="container">
+          <div class="projects-head-row">
+            <div class="section-head reveal">
+              <p class="section-label">04 / Projects</p>
+              <h2 class="section-title">Projects</h2>
+            </div>
+            <div class="filter-group reveal" role="group" aria-label="Filter projects by platform">
+              <button class="filter-btn active" type="button" data-filter="all" aria-pressed="true">All</button>
+              <button class="filter-btn" type="button" data-filter="web" aria-pressed="false">Web</button>
+              <button class="filter-btn" type="button" data-filter="android" aria-pressed="false">Android</button>
             </div>
           </div>
 
-          <nav class="page-pager" aria-label="Page navigation">
-            <a class="pager-link pager-next" href="about.html" rel="next">
-              <span class="pager-meta">
-                <span class="pager-dir">Next</span>
-                <span>About</span>
+          <!-- Featured Final-Year Research Card -->
+          <article class="card featured-card reveal" data-project-title="AI-Driven Quality Assurance and Blockchain-Based Traceability Framework for the Sri Lankan Fruit Export Industry">
+            <div class="featured-layout">
+              <div>
+                <button type="button" class="thumb-btn" aria-label="View Final-Year Research screenshot full size">
+                  <img src="images/projects/research.jpg" alt="AI-Driven Quality Assurance and Blockchain-Based Traceability Framework screenshot" width="1024" height="558" loading="lazy" onerror="this.hidden=true;this.nextElementSibling.classList.add('is-visible');" />
+                  <span class="thumb-fallback" aria-hidden="true">FR</span>
+                </button>
+              </div>
+              <div>
+                <div class="featured-badges">
+                  <span class="research-pill">Final-Year Research</span>
+                  <div class="tag-list">
+                    <span class="tag tag-pop">Blockchain</span>
+                    <span class="tag tag-pop">AI/ML</span>
+                    <span class="tag tag-pop">Mobile App</span>
+                    <span class="tag tag-pop">Analytics</span>
+                  </div>
+                </div>
+                <h3>AI-Driven Quality Assurance and Blockchain-Based Traceability Framework for the Sri Lankan Fruit Export Industry</h3>
+                <p class="muted justify-text">Combines AI-powered quality assurance for Sri Lankan fruit exports with a tamper-evident blockchain ledger to guarantee end-to-end traceability and data-backed export decisions.</p>
+                <h4 class="contrib-title">My contribution</h4>
+                <ul class="contrib-grid">
+                  <li>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="7" height="7" rx="1"/><rect x="15" y="7" width="7" height="7" rx="1"/><path d="M9 10.5h6"/><rect x="8.5" y="15" width="7" height="7" rx="1"/><path d="M12 10.5V15"/></svg>
+                    <span>Blockchain-Based Traceability</span>
+                  </li>
+                  <li>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                    <span>Supply Chain Analytics</span>
+                  </li>
+                  <li>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+                    <span>Export Decision Support</span>
+                  </li>
+                  <li>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+                    <span>Mobile App Integration</span>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </article>
+
+          <!-- 7 Project Cards (1 col phone, 2 tablet, 3 desktop) -->
+          <div id="projects-grid" class="projects-grid">
+            <article class="card project-card reveal" data-category="web" data-project-title="SLIIT One Access">
+              <button type="button" class="thumb-btn" aria-label="View SLIIT One Access screenshot full size">
+                <img src="images/projects/sliit-one-access.jpg" alt="SLIIT One Access screenshot" width="1024" height="571" loading="lazy" onerror="this.hidden=true;this.nextElementSibling.classList.add('is-visible');" />
+                <span class="thumb-fallback" aria-hidden="true">SO</span>
+              </button>
+              <div class="project-body">
+                <div class="project-meta">
+                  <span class="project-cat">Web</span>
+                  <span class="project-date">Jan–Jun 2026</span>
+                </div>
+                <h3>SLIIT One Access</h3>
+                <p class="justify-text">One platform for campus facilities, academic services, and campus updates.</p>
+                <div class="tag-list">
+                  <span class="tag">HTML</span>
+                  <span class="tag">CSS</span>
+                  <span class="tag">JavaScript</span>
+                  <span class="tag">MongoDB</span>
+                </div>
+              </div>
+            </article>
+
+            <article class="card project-card reveal" data-category="web" data-project-title="Online Clothing Management System">
+              <button type="button" class="thumb-btn" aria-label="View Online Clothing Management System screenshot full size">
+                <img src="images/projects/clothing-management.jpg" alt="Online Clothing Management System screenshot" width="1024" height="558" loading="lazy" onerror="this.hidden=true;this.nextElementSibling.classList.add('is-visible');" />
+                <span class="thumb-fallback" aria-hidden="true">OC</span>
+              </button>
+              <div class="project-body">
+                <div class="project-meta">
+                  <span class="project-cat">Web</span>
+                  <span class="project-date">Feb–May 2025</span>
+                </div>
+                <h3>Online Clothing Management System</h3>
+                <p class="justify-text">MERN e-commerce system with categorised browsing, real-time stock, cart, checkout, and order tracking.</p>
+                <div class="tag-list">
+                  <span class="tag">MongoDB</span>
+                  <span class="tag">Express</span>
+                  <span class="tag">React</span>
+                  <span class="tag">Node.js</span>
+                </div>
+              </div>
+            </article>
+
+            <article class="card project-card reveal" data-category="android" data-project-title="Finance Tracker">
+              <button type="button" class="thumb-btn" aria-label="View Finance Tracker screenshot full size">
+                <img src="images/projects/finance-tracker.jpg" alt="Finance Tracker screenshot" width="1024" height="558" loading="lazy" onerror="this.hidden=true;this.nextElementSibling.classList.add('is-visible');" />
+                <span class="thumb-fallback" aria-hidden="true">FT</span>
+              </button>
+              <div class="project-body">
+                <div class="project-meta">
+                  <span class="project-cat">Android</span>
+                  <span class="project-date">May 2025</span>
+                </div>
+                <h3>Finance Tracker</h3>
+                <p class="justify-text">Income, expense, and budget manager built for Android with Room persistence and MVVM architecture.</p>
+                <div class="tag-list">
+                  <span class="tag">Kotlin</span>
+                  <span class="tag">XML</span>
+                  <span class="tag">Room</span>
+                  <span class="tag">MVVM</span>
+                </div>
+              </div>
+            </article>
+
+            <article class="card project-card reveal" data-category="web" data-project-title="Money Manager">
+              <button type="button" class="thumb-btn" aria-label="View Money Manager screenshot full size">
+                <img src="images/projects/money-manager.jpg" alt="Money Manager screenshot" width="1024" height="558" loading="lazy" onerror="this.hidden=true;this.nextElementSibling.classList.add('is-visible');" />
+                <span class="thumb-fallback" aria-hidden="true">MM</span>
+              </button>
+              <div class="project-body">
+                <div class="project-meta">
+                  <span class="project-cat">Web</span>
+                  <span class="project-date">Jul–Nov 2025</span>
+                </div>
+                <h3>Money Manager</h3>
+                <p class="justify-text">Personal finance web system featuring budgets, automated reports, financial goals, and an admin panel.</p>
+                <div class="tag-list">
+                  <span class="tag">Java</span>
+                  <span class="tag">JSP</span>
+                  <span class="tag">Bootstrap</span>
+                </div>
+              </div>
+            </article>
+
+            <article class="card project-card reveal" data-category="android" data-project-title="Film App">
+              <button type="button" class="thumb-btn" aria-label="View Film App screenshot full size">
+                <img src="images/projects/film-app.jpg" alt="Film App screenshot" width="1024" height="571" loading="lazy" onerror="this.hidden=true;this.nextElementSibling.classList.add('is-visible');" />
+                <span class="thumb-fallback" aria-hidden="true">FA</span>
+              </button>
+              <div class="project-body">
+                <div class="project-meta">
+                  <span class="project-cat">Android</span>
+                  <span class="project-date">Feb–May 2025</span>
+                </div>
+                <h3>Film App</h3>
+                <p class="justify-text">Android movie browser with a personal watchlist persisted using Shared Preferences.</p>
+                <div class="tag-list">
+                  <span class="tag">Kotlin</span>
+                  <span class="tag">XML</span>
+                </div>
+              </div>
+            </article>
+
+            <article class="card project-card reveal" data-category="web" data-project-title="Online Event Planning">
+              <button type="button" class="thumb-btn" aria-label="View Online Event Planning screenshot full size">
+                <img src="images/projects/event-planning.jpg" alt="Online Event Planning screenshot" width="1024" height="558" loading="lazy" onerror="this.hidden=true;this.nextElementSibling.classList.add('is-visible');" />
+                <span class="thumb-fallback" aria-hidden="true">EP</span>
+              </button>
+              <div class="project-body">
+                <div class="project-meta">
+                  <span class="project-cat">Web</span>
+                  <span class="project-date">Jan–May 2024</span>
+                </div>
+                <h3>Online Event Planning</h3>
+                <p class="justify-text">Web application for event creation, vendor service booking, and live availability checks.</p>
+                <div class="tag-list">
+                  <span class="tag">PHP</span>
+                  <span class="tag">HTML</span>
+                  <span class="tag">JavaScript</span>
+                </div>
+              </div>
+            </article>
+
+            <article class="card project-card reveal" data-category="web" data-project-title="Online Teacher Trainer">
+              <button type="button" class="thumb-btn" aria-label="View Online Teacher Trainer screenshot full size">
+                <img src="images/projects/teacher-trainer.jpg" alt="Online Teacher Trainer screenshot" width="1024" height="571" loading="lazy" onerror="this.hidden=true;this.nextElementSibling.classList.add('is-visible');" />
+                <span class="thumb-fallback" aria-hidden="true">TT</span>
+              </button>
+              <div class="project-body">
+                <div class="project-meta">
+                  <span class="project-cat">Web</span>
+                  <span class="project-date">2024</span>
+                </div>
+                <h3>Online Teacher Trainer</h3>
+                <p class="justify-text">Online learning platform with structured training modules, progress tracking, and certifications.</p>
+                <div class="tag-list">
+                  <span class="tag">PHP</span>
+                  <span class="tag">HTML</span>
+                  <span class="tag">JavaScript</span>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. SKILLS -->
+      <section id="skills" class="section section-alt">
+        <div class="container">
+          <div class="section-head reveal">
+            <p class="section-label">05 / Skills</p>
+            <h2 class="section-title">Skills</h2>
+          </div>
+
+          <div class="skills-grid">
+            <article class="card skill-card reveal">
+              <div class="skill-head">
+                <span class="skill-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+                </span>
+                <h3>Languages</h3>
+              </div>
+              <div class="tag-list">
+                <span class="tag tag-pop">C</span>
+                <span class="tag tag-pop">C++</span>
+                <span class="tag tag-pop">Java</span>
+                <span class="tag tag-pop">Kotlin</span>
+                <span class="tag tag-pop">Python</span>
+                <span class="tag tag-pop">JavaScript</span>
+                <span class="tag tag-pop">HTML</span>
+                <span class="tag tag-pop">CSS</span>
+              </div>
+            </article>
+
+            <article class="card skill-card reveal">
+              <div class="skill-head">
+                <span class="skill-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+                </span>
+                <h3>Web</h3>
+              </div>
+              <div class="tag-list">
+                <span class="tag tag-pop">React</span>
+                <span class="tag tag-pop">Node.js</span>
+                <span class="tag tag-pop">MERN stack</span>
+                <span class="tag tag-pop">WordPress</span>
+              </div>
+            </article>
+
+            <article class="card skill-card reveal">
+              <div class="skill-head">
+                <span class="skill-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+                </span>
+                <h3>Data and tools</h3>
+              </div>
+              <div class="tag-list">
+                <span class="tag tag-pop">MySQL</span>
+                <span class="tag tag-pop">MongoDB</span>
+                <span class="tag tag-pop">Power BI</span>
+                <span class="tag tag-pop">GitHub</span>
+                <span class="tag tag-pop">Postman</span>
+                <span class="tag tag-pop">Android Studio</span>
+                <span class="tag tag-pop">VS Code</span>
+                <span class="tag tag-pop">Figma</span>
+              </div>
+            </article>
+
+            <article class="card skill-card reveal">
+              <div class="skill-head">
+                <span class="skill-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                </span>
+                <h3>Working style</h3>
+              </div>
+              <div class="tag-list">
+                <span class="tag tag-pop">Leadership</span>
+                <span class="tag tag-pop">Critical thinking</span>
+                <span class="tag tag-pop">Time management</span>
+                <span class="tag tag-pop">Problem solving</span>
+                <span class="tag tag-pop">Communication</span>
+                <span class="tag tag-pop">Teamwork</span>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7. CERTIFICATIONS -->
+      <section id="certifications" class="section">
+        <div class="container">
+          <div class="section-head reveal">
+            <p class="section-label">06 / Certifications</p>
+            <h2 class="section-title">Certifications</h2>
+          </div>
+
+          <div class="cert-grid">
+            <article class="card cert-card reveal">
+              <span class="cert-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>
               </span>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
-            </a>
-          </nav>
+              <div>
+                <h3>Python Programming</h3>
+                <p>University of Moratuwa</p>
+              </div>
+            </article>
+
+            <article class="card cert-card reveal">
+              <span class="cert-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>
+              </span>
+              <div>
+                <h3>Web Development</h3>
+                <p>University of Moratuwa</p>
+              </div>
+            </article>
+
+            <article class="card cert-card reveal">
+              <span class="cert-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>
+              </span>
+              <div>
+                <h3>English Course</h3>
+                <p>Sun Vision English Academy</p>
+              </div>
+            </article>
+
+            <article class="card cert-card reveal">
+              <span class="cert-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>
+              </span>
+              <div>
+                <h3>Diploma in English</h3>
+                <p>SITC Campus</p>
+              </div>
+            </article>
+
+            <article class="card cert-card reveal">
+              <span class="cert-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>
+              </span>
+              <div>
+                <h3>Diploma in Psychology and Counselling</h3>
+                <p>SITC Campus</p>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- 8. CONTACT -->
+      <section id="contact" class="section section-alt">
+        <div class="container">
+          <div class="section-head reveal">
+            <p class="section-label">07 / Contact</p>
+            <h2 class="section-title">Let's work together</h2>
+          </div>
+          <p class="contact-intro justify-text reveal">I am currently looking for internship and junior developer roles in full-stack, mobile, or cloud work. Have an opportunity or project idea? Send me a message below.</p>
+
+          <div class="contact-grid">
+            <div class="contact-aside">
+              <div class="card location-card reveal">
+                <span class="fact-label">Location</span>
+                <p class="location-value">Malabe, Colombo, Sri Lanka</p>
+              </div>
+
+              <div class="social-row reveal" aria-label="Connect on social platforms">
+                <a class="social-btn" href="https://github.com/amaashii" target="_blank" rel="noopener" aria-label="GitHub">
+                  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2z"/></svg>
+                </a>
+                <a class="social-btn" href="https://www.linkedin.com/in/amanda-shiromani" target="_blank" rel="noopener" aria-label="LinkedIn">
+                  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/></svg>
+                </a>
+                <a class="social-btn" href="https://wa.me/94769425696" target="_blank" rel="noopener" aria-label="WhatsApp">
+                  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.031 2C6.504 2 2.008 6.494 2.008 12.02c0 1.766.462 3.49 1.34 5.008L2 22l5.107-1.339a9.98 9.98 0 0 0 4.922 1.298h.004c5.525 0 10.021-4.496 10.023-10.023.001-2.677-1.04-5.194-2.932-7.088A9.957 9.957 0 0 0 12.031 2zm5.822 14.23c-.246.693-1.43 1.326-1.99 1.408-.509.076-1.17.108-1.89-.12-.436-.139-.996-.324-1.713-.633-3.014-1.302-4.982-4.337-5.132-4.537-.15-.2-1.224-1.629-1.224-3.107 0-1.479.774-2.205 1.049-2.505.275-.3.6-.375.8-.375.2 0 .4.002.575.011.184.009.431-.07.674.515.25.601.85 2.079.925 2.23.075.15.125.325.025.525-.1.2-.15.325-.3.5-.15.175-.315.39-.45.524-.15.15-.306.312-.131.612.175.3.778 1.284 1.67 2.08 1.148 1.023 2.115 1.34 2.415 1.49.3.15.475.125.65-.075.175-.2.75-.875.95-1.175.2-.3.4-.25.675-.15.275.1 1.75.825 2.05.975.3.15.5.225.575.35.075.125.075.725-.171 1.418z"/></svg>
+                </a>
+                <a class="social-btn" href="mailto:amandashiromani40@gmail.com" aria-label="Email">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+                </a>
+              </div>
+            </div>
+
+            <div class="card reveal">
+              <form id="contact-form" class="contact-form" novalidate>
+                <input type="checkbox" name="botcheck" style="display:none" tabindex="-1" autocomplete="off" />
+                <label for="name">Name</label>
+                <input id="name" name="name" type="text" required autocomplete="name" />
+                <label for="email">Email</label>
+                <input id="email" name="email" type="email" required autocomplete="email" />
+                <label for="message">Message</label>
+                <textarea id="message" name="message" rows="4" required></textarea>
+                <button type="submit" id="send-btn" class="btn btn-primary">Send message</button>
+                <p id="form-status" aria-live="polite"></p>
+              </form>
+              <div id="thanks" hidden>
+                <svg width="52" height="52" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24" fill="none" stroke="currentColor" stroke-width="3"/><path class="tick" d="M14 27l8 8 16-17" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <h3>Thank you for your message!</h3>
+                <p>I'll get back to you soon.</p>
+                <button type="button" id="again" class="btn btn-outline">Send another message</button>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
     </main>
 
+    <!-- Slim Footer -->
     <footer class="site-footer">
       <div class="footer-inner container">
         <div class="footer-socials" aria-label="Footer social links">
@@ -152,10 +719,35 @@
       </div>
     </footer>
 
+    <!-- Accessible Project Image Lightbox -->
+    <div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="Project screenshot viewer" hidden>
+      <div class="lightbox-backdrop" id="lb-backdrop"></div>
+      <div class="lightbox-dialog">
+        <button type="button" id="lb-close" class="lb-btn lb-close" aria-label="Close image viewer">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+        <button type="button" id="lb-prev" class="lb-btn lb-prev" aria-label="Previous image">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <figure class="lb-stage" id="lb-stage">
+          <img id="lb-img" src="" alt="" />
+          <figcaption class="lb-caption-bar">
+            <span id="lb-caption"></span>
+            <span id="lb-counter" class="lb-counter"></span>
+          </figcaption>
+        </figure>
+        <button type="button" id="lb-next" class="lb-btn lb-next" aria-label="Next image">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Back-to-top button (appears after 500px scroll) -->
     <button type="button" id="back-to-top" class="back-to-top" aria-label="Back to top">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="18 15 12 9 6 15"/></svg>
     </button>
 
+    <script src="js/config.js"></script>
     <script src="js/main.js"></script>
   </body>
 </html>
