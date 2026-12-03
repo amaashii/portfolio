@@ -1,22 +1,26 @@
 <!doctype html>
-<html lang="en" class="skip-loader">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>404 — Page Not Found | Amanda Shiromani</title>
     <meta name="description" content="The page you requested could not be found on Amanda Shiromani's portfolio." />
-    <meta name="theme-color" content="#071029" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="404 — Page Not Found | Amanda Shiromani" />
     <meta property="og:description" content="Return to Amanda Shiromani's portfolio home page." />
     <meta property="og:image" content="images/og.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Amanda Shiromani — Full-Stack and Mobile Developer portfolio preview" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="404 — Page Not Found | Amanda Shiromani" />
+    <meta name="twitter:description" content="Return to Amanda Shiromani's portfolio home page." />
     <meta name="twitter:image" content="images/og.jpg" />
+    <meta name="theme-color" content="#071029" />
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2300e5ff'/%3E%3Cstop offset='100%25' stop-color='%237c3aed'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='%2305060a'/%3E%3Crect x='3' y='3' width='58' height='58' rx='13' fill='none' stroke='url(%23g)' stroke-width='3'/%3E%3Ctext x='32' y='41' text-anchor='middle' font-family='Inter,Arial,sans-serif' font-weight='800' font-size='26' fill='url(%23g)'%3EAS%3C/text%3E%3C/svg%3E" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet" />
     <script>
       (function () {
         var saved = null;
@@ -27,21 +31,33 @@
         document.documentElement.setAttribute('data-theme', theme);
       })();
     </script>
-    <link rel="stylesheet" href="assets/css/styles.css?v=3" />
+    <link rel="stylesheet" href="css/style.css" />
   </head>
   <body>
     <a class="skip-link" href="#main-content">Skip to content</a>
 
+    <!-- Ambient background -->
     <div class="bg-blobs" aria-hidden="true">
       <span class="blob blob-1"></span>
       <span class="blob blob-2"></span>
       <span class="blob blob-3"></span>
     </div>
+    <canvas id="bg-canvas" aria-hidden="true"></canvas>
 
     <div class="app-shell">
       <header class="nav-wrap">
         <nav class="nav container" role="navigation" aria-label="Main navigation">
-          <a class="brand" href="index.html#home">Amanda Shiromani</a>
+          <a class="brand" href="index.html">Amanda Shiromani</a>
+          <ul class="nav-links" id="nav-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="about.html">About</a></li>
+            <li><a href="experience.html">Experience</a></li>
+            <li><a href="education.html">Education</a></li>
+            <li><a href="projects.html">Projects</a></li>
+            <li><a href="skills.html">Skills</a></li>
+            <li><a href="certifications.html">Certifications</a></li>
+            <li><a href="contact.html">Contact</a></li>
+          </ul>
           <div class="nav-actions">
             <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to light mode" aria-pressed="false" title="Toggle light or dark theme">
               <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -52,6 +68,7 @@
                 <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
               </svg>
             </button>
+            <button class="hamburger" id="hamburger" type="button" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="nav-links">☰</button>
           </div>
         </nav>
       </header>
@@ -61,7 +78,7 @@
           <p class="notfound-code gradient-text" aria-hidden="true">404</p>
           <h1 id="notfound-title">Page Not Found</h1>
           <p>The page you are looking for does not exist or may have been moved. Head back to explore my portfolio.</p>
-          <a class="btn primary shine-btn" href="index.html#home">Back to Home</a>
+          <a class="btn primary shine-btn" href="index.html">Back to Home</a>
         </section>
       </main>
 
@@ -85,30 +102,6 @@
       </footer>
     </div>
 
-    <script>
-      (function () {
-        var btn = document.getElementById('theme-toggle');
-        var meta = document.querySelector('meta[name="theme-color"]');
-        function sync(theme, persist) {
-          var isLight = theme === 'light';
-          document.documentElement.setAttribute('data-theme', theme);
-          if (meta) meta.setAttribute('content', isLight ? '#eef4ff' : '#071029');
-          if (btn) {
-            btn.setAttribute('aria-pressed', String(isLight));
-            btn.setAttribute('aria-label', isLight ? 'Switch to dark mode' : 'Switch to light mode');
-          }
-          if (persist) {
-            try { localStorage.setItem('portfolio-theme', theme); } catch (e) {}
-          }
-        }
-        sync(document.documentElement.getAttribute('data-theme') || 'dark', false);
-        if (btn) {
-          btn.addEventListener('click', function () {
-            var cur = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
-            sync(cur === 'light' ? 'dark' : 'light', true);
-          });
-        }
-      })();
-    </script>
+    <script src="js/main.js"></script>
   </body>
 </html>
