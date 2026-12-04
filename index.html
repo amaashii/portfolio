@@ -209,10 +209,10 @@
               </div>
 
               <div class="about-cta reveal">
-                <a id="download-cv-btn" class="btn btn-primary" href="files/Amanda_Shiromani_CV.pdf" download="Amanda_Shiromani_CV.pdf" aria-label="Download Amanda Shiromani's CV (PDF)">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                  <span>Download CV</span>
-                </a>
+                <button type="button" id="request-cv-btn" class="btn btn-primary" aria-haspopup="dialog" aria-controls="cv-modal" aria-expanded="false">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                  <span>Request CV</span>
+                </button>
               </div>
             </div>
           </div>
@@ -797,6 +797,67 @@
         <p class="footer-copy">© 2026 Amanda Shiromani · Malabe, Colombo, Sri Lanka</p>
       </div>
     </footer>
+
+    <!-- Accessible CV Request Modal -->
+    <div id="cv-modal" class="cv-modal" role="dialog" aria-modal="true" aria-labelledby="cv-modal-title" hidden>
+      <div class="cv-modal-backdrop" id="cv-modal-backdrop"></div>
+      <div class="cv-modal-dialog card">
+        <div class="cv-modal-head">
+          <div>
+            <h3 id="cv-modal-title">Request CV</h3>
+            <p class="cv-modal-sub">Share a few details and I'll send the CV download link to your email.</p>
+          </div>
+          <button type="button" id="cv-modal-close" class="cv-modal-close" aria-label="Close CV request form">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+
+        <form id="cv-request-form" class="cv-form" novalidate>
+          <input type="hidden" name="type" value="cv_request" />
+          <input type="checkbox" name="botcheck" style="display:none" tabindex="-1" autocomplete="off" />
+
+          <div class="cv-field">
+            <label for="cv-name">Full Name <span class="req-mark" aria-hidden="true">*</span></label>
+            <input id="cv-name" name="name" type="text" required autocomplete="name" placeholder="Your full name" />
+          </div>
+
+          <div class="cv-field">
+            <label for="cv-email">Email Address <span class="req-mark" aria-hidden="true">*</span></label>
+            <input id="cv-email" name="email" type="email" required autocomplete="email" placeholder="you@example.com" />
+          </div>
+
+          <div class="cv-field">
+            <label for="cv-phone">Phone Number <span class="opt-mark">(optional)</span></label>
+            <input id="cv-phone" name="phone" type="tel" autocomplete="tel" placeholder="+94 7X XXX XXXX" />
+          </div>
+
+          <div class="cv-field">
+            <label for="cv-reason">Reason for requesting <span class="req-mark" aria-hidden="true">*</span></label>
+            <select id="cv-reason" name="reason" required>
+              <option value="" disabled selected>Select a reason</option>
+              <option value="Job opportunity">Job opportunity</option>
+              <option value="Internship opportunity">Internship opportunity</option>
+              <option value="Academic research">Academic research</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+
+          <p id="cv-form-status" class="cv-form-status" aria-live="polite"></p>
+
+          <div class="cv-form-actions">
+            <button type="submit" id="cv-send-btn" class="btn btn-primary">Send Request</button>
+            <button type="button" id="cv-cancel-btn" class="cv-cancel-link">Cancel</button>
+          </div>
+        </form>
+
+        <div id="cv-thanks" class="cv-thanks" hidden>
+          <svg width="52" height="52" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24" fill="none" stroke="currentColor" stroke-width="3"/><path class="tick" d="M14 27l8 8 16-17" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <h4>Request Sent</h4>
+          <p>Thank you! Your request has been sent. If approved, you will receive the CV download link at your email shortly.</p>
+          <button type="button" id="cv-done-btn" class="btn btn-outline">Close</button>
+        </div>
+      </div>
+    </div>
 
     <!-- Accessible Project Image Lightbox -->
     <div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="Project screenshot viewer" hidden>

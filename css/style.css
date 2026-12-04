@@ -1097,6 +1097,270 @@ html.intro-hidden #welcome-intro,
   gap: 12px;
 }
 
+/* CV Request Modal & Form */
+.cv-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 260;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+}
+
+.cv-modal[hidden] {
+  display: none;
+}
+
+.cv-modal-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(5, 8, 20, 0.78);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.cv-modal-dialog {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 460px;
+  max-height: calc(100svh - 32px);
+  overflow-y: auto;
+  padding: 22px 20px;
+  background: rgba(11, 17, 36, 0.96);
+  border: 1px solid rgba(139, 92, 246, 0.34);
+  box-shadow: 0 20px 54px rgba(2, 6, 23, 0.72);
+  animation: fadeSlideUp 0.28s cubic-bezier(0.22, 0.9, 0.15, 1) both;
+}
+
+.cv-modal-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.cv-modal-head h3 {
+  margin: 0 0 4px 0;
+  font-size: 20px;
+  line-height: 1.25;
+}
+
+.cv-modal-sub {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.cv-modal-close {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: color 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+}
+
+.cv-modal-close:hover,
+.cv-modal-close:focus-visible {
+  color: var(--ink);
+  border-color: var(--cyan);
+  background: rgba(34, 211, 238, 0.1);
+}
+
+.cv-modal-close svg {
+  width: 18px;
+  height: 18px;
+}
+
+.cv-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.cv-form[hidden] {
+  display: none;
+}
+
+.cv-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.cv-form label {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.req-mark {
+  color: var(--cyan);
+}
+
+.opt-mark {
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.cv-form input,
+.cv-form select {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: rgba(5, 8, 20, 0.78);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 16px;
+  line-height: 1.4;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.cv-form select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 40px;
+  cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%239FB0C8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  background-size: 16px 16px;
+}
+
+.cv-form select option {
+  background-color: #0B1124;
+  color: var(--ink);
+}
+
+.cv-form input::placeholder {
+  color: rgba(159, 176, 200, 0.62);
+}
+
+.cv-form input:focus,
+.cv-form select:focus {
+  outline: 2px solid var(--cyan);
+  outline-offset: 1px;
+  border-color: var(--cyan);
+  box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.16);
+}
+
+.cv-form.was-validated input:invalid,
+.cv-form.was-validated select:invalid {
+  border-color: #F43F5E;
+}
+
+.cv-form-status {
+  margin: 0;
+  min-height: 20px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--cyan);
+}
+
+.cv-form-status.is-error {
+  color: #FB7185;
+}
+
+.cv-form-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+  margin-top: 2px;
+}
+
+.cv-form-actions .btn {
+  width: 100%;
+  justify-content: center;
+}
+
+.cv-cancel-link {
+  background: none;
+  border: none;
+  padding: 8px 12px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--muted);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+  border-radius: 8px;
+  text-align: center;
+  transition: color 0.2s ease;
+}
+
+.cv-cancel-link:hover,
+.cv-cancel-link:focus-visible {
+  color: var(--ink);
+}
+
+.cv-thanks {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 10px;
+  padding: 12px 6px 6px;
+  animation: fadeSlideUp 0.4s cubic-bezier(0.22, 0.9, 0.15, 1) both;
+}
+
+.cv-thanks[hidden] {
+  display: none;
+}
+
+.cv-thanks svg {
+  color: var(--cyan);
+}
+
+.cv-thanks .tick {
+  stroke-dasharray: 50;
+  stroke-dashoffset: 50;
+  animation: drawTick 0.65s 0.15s ease forwards;
+}
+
+.cv-thanks h4 {
+  margin: 0;
+  font-size: 19px;
+  color: var(--ink);
+}
+
+.cv-thanks p {
+  margin: 0 0 6px 0;
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+@media (min-width: 520px) {
+  .cv-modal-dialog {
+    padding: 26px 28px;
+  }
+
+  .cv-form-actions {
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 16px;
+  }
+
+  .cv-form-actions .btn {
+    width: auto;
+  }
+}
+
 /* ==========================================================================
    EXPERIENCE SECTION (Timeline line draw-in + 7 pills)
    ========================================================================== */
@@ -2436,8 +2700,16 @@ html.intro-hidden #welcome-intro,
 
   .intro-glow,
   .avatar-orbit,
-  .blob {
+  .blob,
+  .cv-modal-dialog,
+  .cv-thanks {
     animation: none !important;
+  }
+
+  .cv-thanks .tick,
+  #thanks .tick {
+    animation: none !important;
+    stroke-dashoffset: 0;
   }
 
   .welcome-intro.is-running .intro-progress-bar {

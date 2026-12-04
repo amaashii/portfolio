@@ -663,27 +663,144 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  // 7. Silent CV Download Tracking (Google Apps Script Web App via js/config.js)
-  const downloadCvBtn = document.getElementById('download-cv-btn');
-  if (downloadCvBtn) {
-    downloadCvBtn.addEventListener('click', () => {
-      const config = window.SITE_CONFIG || {};
-      if (!config.scriptUrl) return;
-      try {
-        const payload = new URLSearchParams({
-          type: 'cv_download',
-          time: new Date().toISOString(),
-          page: 'about',
-          userAgent: navigator.userAgent || ''
-        });
-        fetch(config.scriptUrl, {
-          method: 'POST',
-          body: payload,
-          keepalive: true
-        }).catch(() => {});
-      } catch (_) {
-        // Silent tracking: never interrupt the CV download or show errors
+  // 7. CV Request Modal & Form (Google Apps Script Web App via js/config.js)
+  const requestCvBtn = document.getElementById('request-cv-btn');
+  const cvModal = document.getElementById('cv-modal');
+  const cvBackdrop = document.getElementById('cv-modal-backdrop');
+  const cvCloseBtn = document.getElementById('cv-modal-close');
+  const cvCancelBtn = document.getElementById('cv-cancel-btn');
+  const cvDoneBtn = document.getElementById('cv-done-btn');
+  const cvForm = document.getElementById('cv-request-form');
+  const cvSendBtn = document.getElementById('cv-send-btn');
+  const cvStatusEl = document.getElementById('cv-form-status');
+  const cvThanksEl = document.getElementById('cv-thanks');
+
+  if (requestCvBtn && cvModal && cvForm) {
+    const config = window.SITE_CONFIG || {};
+    let cvModalOpen = false;
+
+    const resetCvModalState = () => {
+      cvForm.hidden = false;
+      if (cvThanksEl) cvThanksEl.hidden = true;
+      cvForm.classList.remove('was-validated');
+      if (cvStatusEl) {
+        cvStatusEl.textContent = '';
+        cvStatusEl.classList.remove('is-error');
       }
+      if (cvSendBtn) {
+        cvSendBtn.disabled = false;
+        cvSendBtn.textContent = 'Send Request';
+      }
+    };
+
+    const openCvModal = () => {
+      resetCvModalState();
+      cvModalOpen = true;
+      cvModal.hidden = false;
+      requestCvBtn.setAttribute('aria-expanded', 'true');
+      const nameInput = document.getElementById('cv-name');
+      if (nameInput) nameInput.focus();
+    };
+
+    const closeCvModal = (restoreFocus) => {
+      if (!cvModalOpen) return;
+      cvModalOpen = false;
+      cvModal.hidden = true;
+      requestCvBtn.setAttribute('aria-expanded', 'false');
+      if (restoreFocus && typeof requestCvBtn.focus === 'function') {
+        requestCvBtn.focus();
+      }
+    };
+
+    const isCvFormValid = () => {
+      const nameVal = (cvForm.elements.name && cvForm.elements.name.value || '').trim();
+      const emailVal = (cvForm.elements.email && cvForm.elements.email.value || '').trim();
+      const reasonVal = (cvForm.elements.reason && cvForm.elements.reason.value || '').trim();
+      return Boolean(nameVal && emailVal && reasonVal && cvForm.checkValidity());
+    };
+
+    requestCvBtn.addEventListener('click', openCvModal);
+    if (cvBackdrop) cvBackdrop.addEventListener('click', () => closeCvModal(true));
+    if (cvCloseBtn) cvCloseBtn.addEventListener('click', () => closeCvModal(true));
+    if (cvCancelBtn) cvCancelBtn.addEventListener('click', () => closeCvModal(true));
+    if (cvDoneBtn) cvDoneBtn.addEventListener('click', () => closeCvModal(true));
+
+    document.addEventListener('keydown', (e) => {
+      if (!cvModalOpen) return;
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        closeCvModal(true);
+      } else if (e.key === 'Tab') {
+        const focusables = Array.from(
+          cvModal.querySelectorAll('button:not([disabled]):not([hidden]), input:not([type="hidden"]):not([disabled]), select:not([disabled])')
+        ).filter((el) => el.offsetParent !== null);
+        if (!focusables.length) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    });
+
+    const clearValidationIfValid = () => {
+      if (cvForm.classList.contains('was-validated') && isCvFormValid()) {
+        cvForm.classList.remove('was-validated');
+        if (cvStatusEl) {
+          cvStatusEl.textContent = '';
+          cvStatusEl.classList.remove('is-error');
+        }
+      }
+    };
+
+    cvForm.addEventListener('input', clearValidationIfValid);
+    cvForm.addEventListener('change', clearValidationIfValid);
+
+    cvForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (cvStatusEl) {
+        cvStatusEl.textContent = '';
+        cvStatusEl.classList.remove('is-error');
+      }
+
+      if (!isCvFormValid()) {
+        cvForm.classList.add('was-validated');
+        if (cvStatusEl) {
+          cvStatusEl.textContent = 'Please fill in your full name, a valid email address, and select a reason.';
+          cvStatusEl.classList.add('is-error');
+        }
+        const firstInvalid = cvForm.querySelector(':invalid');
+        if (firstInvalid && typeof firstInvalid.focus === 'function') firstInvalid.focus();
+        return;
+      }
+
+      cvSendBtn.disabled = true;
+      cvSendBtn.textContent = 'Sending...';
+      const params = new URLSearchParams(new FormData(cvForm));
+      params.set('type', 'cv_request');
+
+      fetch(config.scriptUrl, { method: 'POST', body: params })
+        .then((res) => res.json())
+        .then((data) => {
+          if (!data || data.success !== true) throw new Error('failed');
+          cvForm.hidden = true;
+          if (cvThanksEl) cvThanksEl.hidden = false;
+          cvForm.reset();
+        })
+        .catch(() => {
+          if (cvStatusEl) {
+            cvStatusEl.textContent = 'Could not send your request right now. Please try again in a moment or use the Contact section.';
+            cvStatusEl.classList.add('is-error');
+          }
+        })
+        .finally(() => {
+          cvSendBtn.disabled = false;
+          cvSendBtn.textContent = 'Send Request';
+        });
     });
   }
 });
