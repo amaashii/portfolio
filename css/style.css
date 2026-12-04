@@ -1774,6 +1774,60 @@ html.intro-hidden #welcome-intro,
   color: var(--cyan);
 }
 
+.cert-card-with-img {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.cert-card-with-img .cert-top {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.cert-img {
+  display: block;
+  width: min(180px, 42%);
+  max-width: 180px;
+  aspect-ratio: 16 / 10;
+  border-radius: 8px;
+  object-fit: cover;
+  object-position: center 20%;
+  border: 1px solid var(--purple);
+  flex-shrink: 0;
+}
+
+.cert-img.is-broken {
+  display: none;
+}
+
+.cert-card-center {
+  justify-content: center;
+}
+
+.cert-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+}
+
+.cert-badge-soon {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1px solid rgba(139, 92, 246, 0.55);
+  background: rgba(139, 92, 246, 0.08);
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+
 /* ==========================================================================
    CONTACT SECTION & SLIM FOOTER
    ========================================================================== */
