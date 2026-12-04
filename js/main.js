@@ -632,7 +632,9 @@ document.addEventListener('DOMContentLoaded', () => {
       }
       sendBtn.disabled = true;
       sendBtn.textContent = 'Sending...';
-      fetch(config.scriptUrl, { method: 'POST', body: new URLSearchParams(new FormData(form)) })
+      const formParams = new URLSearchParams(new FormData(form));
+      formParams.set('type', 'contact');
+      fetch(config.scriptUrl, { method: 'POST', body: formParams })
         .then((res) => res.json())
         .then((data) => {
           if (!data || data.success !== true) throw new Error('failed');
@@ -659,5 +661,29 @@ document.addEventListener('DOMContentLoaded', () => {
         statusEl.classList.remove('is-error');
       });
     }
+  }
+
+  // 7. Silent CV Download Tracking (Google Apps Script Web App via js/config.js)
+  const downloadCvBtn = document.getElementById('download-cv-btn');
+  if (downloadCvBtn) {
+    downloadCvBtn.addEventListener('click', () => {
+      const config = window.SITE_CONFIG || {};
+      if (!config.scriptUrl) return;
+      try {
+        const payload = new URLSearchParams({
+          type: 'cv_download',
+          time: new Date().toISOString(),
+          page: 'about',
+          userAgent: navigator.userAgent || ''
+        });
+        fetch(config.scriptUrl, {
+          method: 'POST',
+          body: payload,
+          keepalive: true
+        }).catch(() => {});
+      } catch (_) {
+        // Silent tracking: never interrupt the CV download or show errors
+      }
+    });
   }
 });

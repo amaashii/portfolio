@@ -1652,9 +1652,23 @@ html.intro-hidden #welcome-intro,
 
 .cert-card {
   display: flex;
-  align-items: flex-start;
+  flex-direction: column;
   gap: 14px;
   height: 100%;
+}
+
+.cert-top {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.cert-info {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
 }
 
 .cert-icon {
@@ -1677,13 +1691,87 @@ html.intro-hidden #welcome-intro,
 
 .cert-card h3 {
   font-size: clamp(16.5px, 0.35vw + 15px, 18.5px);
-  margin: 0 0 3px 0;
+  margin: 0;
+  line-height: 1.3;
 }
 
 .cert-card p {
   margin: 0;
   font-size: 13.5px;
+  line-height: 1.45;
   color: var(--muted);
+}
+
+.cert-date {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--cyan);
+}
+
+.cert-date svg {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+
+.cert-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid rgba(148, 163, 184, 0.12);
+}
+
+.cert-btn {
+  flex: 1 1 116px;
+  min-height: 40px;
+  padding: 7px 12px;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  white-space: nowrap;
+  transition: transform 0.18s ease, background 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.cert-btn:active {
+  transform: scale(0.97);
+}
+
+.cert-btn svg {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+
+.cert-btn-view {
+  background: rgba(139, 92, 246, 0.14);
+  border: 1px solid rgba(139, 92, 246, 0.38);
+  color: var(--ink);
+}
+
+.cert-btn-view svg {
+  color: #C4B5FD;
+}
+
+.cert-btn-dl {
+  background: rgba(34, 211, 238, 0.1);
+  border: 1px solid rgba(34, 211, 238, 0.34);
+  color: var(--ink);
+}
+
+.cert-btn-dl svg {
+  color: var(--cyan);
 }
 
 /* ==========================================================================
@@ -1960,6 +2048,26 @@ html.intro-hidden #welcome-intro,
     color: var(--cyan);
     border-color: var(--cyan);
     transform: translateY(-2px);
+  }
+
+  .cert-btn-view:hover {
+    background: rgba(139, 92, 246, 0.28);
+    border-color: var(--purple);
+    color: var(--ink);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px rgba(139, 92, 246, 0.24);
+  }
+
+  .cert-btn-dl:hover {
+    background: var(--grad);
+    border-color: transparent;
+    color: #050814;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px rgba(34, 211, 238, 0.28);
+  }
+
+  .cert-btn-dl:hover svg {
+    color: #050814;
   }
 }
 
