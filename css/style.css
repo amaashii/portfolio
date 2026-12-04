@@ -2625,6 +2625,11 @@ html.intro-hidden #welcome-intro,
     aspect-ratio: 16 / 10;
   }
 
+  .skills-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+  }
+
   .cert-grid {
     grid-template-columns: repeat(6, minmax(0, 1fr));
     gap: 20px;
