@@ -674,15 +674,46 @@ document.addEventListener('DOMContentLoaded', () => {
   const cvSendBtn = document.getElementById('cv-send-btn');
   const cvStatusEl = document.getElementById('cv-form-status');
   const cvThanksEl = document.getElementById('cv-thanks');
+  const cvReasonSelect = document.getElementById('cv-reason');
+  const cvOtherWrap = document.getElementById('cv-other-wrap');
+  const cvOtherInput = document.getElementById('cv-other-reason');
+  const cvOtherCounter = document.getElementById('cv-other-counter');
 
   if (requestCvBtn && cvModal && cvForm) {
     const config = window.SITE_CONFIG || {};
     let cvModalOpen = false;
 
+    const updateOtherCounter = () => {
+      if (!cvOtherInput || !cvOtherCounter) return;
+      if (cvOtherInput.value.length > 100) {
+        cvOtherInput.value = cvOtherInput.value.slice(0, 100);
+      }
+      const len = cvOtherInput.value.length;
+      cvOtherCounter.textContent = `${len} / 100`;
+      cvOtherCounter.classList.toggle('is-low', 100 - len < 20);
+    };
+
+    const syncOtherField = (shouldFocus) => {
+      if (!cvReasonSelect || !cvOtherWrap || !cvOtherInput) return;
+      const isOther = cvReasonSelect.value === 'Other';
+      cvOtherWrap.hidden = !isOther;
+      cvOtherInput.required = isOther;
+      if (!isOther) {
+        cvOtherInput.value = '';
+        cvOtherInput.classList.remove('is-invalid');
+      }
+      updateOtherCounter();
+      if (isOther && shouldFocus) {
+        cvOtherInput.focus();
+      }
+    };
+
     const resetCvModalState = () => {
       cvForm.hidden = false;
       if (cvThanksEl) cvThanksEl.hidden = true;
       cvForm.classList.remove('was-validated');
+      if (cvOtherInput) cvOtherInput.classList.remove('is-invalid');
+      syncOtherField(false);
       if (cvStatusEl) {
         cvStatusEl.textContent = '';
         cvStatusEl.classList.remove('is-error');
@@ -716,7 +747,8 @@ document.addEventListener('DOMContentLoaded', () => {
       const nameVal = (cvForm.elements.name && cvForm.elements.name.value || '').trim();
       const emailVal = (cvForm.elements.email && cvForm.elements.email.value || '').trim();
       const reasonVal = (cvForm.elements.reason && cvForm.elements.reason.value || '').trim();
-      return Boolean(nameVal && emailVal && reasonVal && cvForm.checkValidity());
+      const otherOk = reasonVal !== 'Other' || Boolean(cvOtherInput && cvOtherInput.value.trim());
+      return Boolean(nameVal && emailVal && reasonVal && otherOk && cvForm.checkValidity());
     };
 
     requestCvBtn.addEventListener('click', openCvModal);
@@ -724,6 +756,8 @@ document.addEventListener('DOMContentLoaded', () => {
     if (cvCloseBtn) cvCloseBtn.addEventListener('click', () => closeCvModal(true));
     if (cvCancelBtn) cvCancelBtn.addEventListener('click', () => closeCvModal(true));
     if (cvDoneBtn) cvDoneBtn.addEventListener('click', () => closeCvModal(true));
+    if (cvReasonSelect) cvReasonSelect.addEventListener('change', () => syncOtherField(true));
+    if (cvOtherInput) cvOtherInput.addEventListener('input', updateOtherCounter);
 
     document.addEventListener('keydown', (e) => {
       if (!cvModalOpen) return;
@@ -732,7 +766,7 @@ document.addEventListener('DOMContentLoaded', () => {
         closeCvModal(true);
       } else if (e.key === 'Tab') {
         const focusables = Array.from(
-          cvModal.querySelectorAll('button:not([disabled]):not([hidden]), input:not([type="hidden"]):not([disabled]), select:not([disabled])')
+          cvModal.querySelectorAll('button:not([disabled]):not([hidden]), input:not([type="hidden"]):not([disabled]), select:not([disabled]), textarea:not([disabled])')
         ).filter((el) => el.offsetParent !== null);
         if (!focusables.length) return;
         const first = focusables[0];
@@ -748,6 +782,9 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     const clearValidationIfValid = () => {
+      if (cvOtherInput && cvOtherInput.value.trim()) {
+        cvOtherInput.classList.remove('is-invalid');
+      }
       if (cvForm.classList.contains('was-validated') && isCvFormValid()) {
         cvForm.classList.remove('was-validated');
         if (cvStatusEl) {
@@ -767,13 +804,19 @@ document.addEventListener('DOMContentLoaded', () => {
         cvStatusEl.classList.remove('is-error');
       }
 
+      const reasonVal = (cvForm.elements.reason && cvForm.elements.reason.value || '').trim();
+      const otherMissing = reasonVal === 'Other' && !(cvOtherInput && cvOtherInput.value.trim());
+      if (cvOtherInput) cvOtherInput.classList.toggle('is-invalid', otherMissing);
+
       if (!isCvFormValid()) {
         cvForm.classList.add('was-validated');
         if (cvStatusEl) {
-          cvStatusEl.textContent = 'Please fill in your full name, a valid email address, and select a reason.';
+          cvStatusEl.textContent = otherMissing
+            ? 'Please describe your reason for requesting the CV.'
+            : 'Please fill in your full name, a valid email address, and select a reason.';
           cvStatusEl.classList.add('is-error');
         }
-        const firstInvalid = cvForm.querySelector(':invalid');
+        const firstInvalid = cvForm.querySelector(':invalid, .is-invalid');
         if (firstInvalid && typeof firstInvalid.focus === 'function') firstInvalid.focus();
         return;
       }
@@ -782,6 +825,9 @@ document.addEventListener('DOMContentLoaded', () => {
       cvSendBtn.textContent = 'Sending...';
       const params = new URLSearchParams(new FormData(cvForm));
       params.set('type', 'cv_request');
+      if (reasonVal === 'Other' && cvOtherInput) {
+        params.set('reason', `Other: ${cvOtherInput.value.trim()}`);
+      }
 
       fetch(config.scriptUrl, { method: 'POST', body: params })
         .then((res) => res.json())
@@ -790,6 +836,7 @@ document.addEventListener('DOMContentLoaded', () => {
           cvForm.hidden = true;
           if (cvThanksEl) cvThanksEl.hidden = false;
           cvForm.reset();
+          syncOtherField(false);
         })
         .catch(() => {
           if (cvStatusEl) {

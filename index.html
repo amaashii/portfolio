@@ -814,6 +814,7 @@
 
         <form id="cv-request-form" class="cv-form" novalidate>
           <input type="hidden" name="type" value="cv_request" />
+          <input type="hidden" name="phone_alert" value="94769425696" />
           <input type="checkbox" name="botcheck" style="display:none" tabindex="-1" autocomplete="off" />
 
           <div class="cv-field">
@@ -840,6 +841,12 @@
               <option value="Academic research">Academic research</option>
               <option value="Other">Other</option>
             </select>
+          </div>
+
+          <div id="cv-other-wrap" class="cv-field cv-other-wrap" hidden>
+            <label for="cv-other-reason">Please specify <span class="req-mark" aria-hidden="true">*</span></label>
+            <textarea id="cv-other-reason" rows="3" maxlength="100" placeholder="Please describe your reason..."></textarea>
+            <span id="cv-other-counter" class="cv-char-counter" aria-live="polite">0 / 100</span>
           </div>
 
           <p id="cv-form-status" class="cv-form-status" aria-live="polite"></p>
